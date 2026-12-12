@@ -1,5 +1,5 @@
 using CompanyScorecard.Customers.Infrastructure;
-using CompanyScorecard.Identity.Infrastructure;
+using CompanyScorecard.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -25,7 +25,7 @@ public sealed class ScorecardApiFactory : WebApplicationFactory<Program>
     public async Task MigrateAsync()
     {
         await using var scope = Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Database.MigrateAsync();
+        await IdentityModule.MigrateAsync(scope.ServiceProvider);
         await scope.ServiceProvider.GetRequiredService<CustomersDbContext>().Database.MigrateAsync();
     }
 
