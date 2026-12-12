@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CompanyScorecard.Api/CompanyScorecard.Api.csproj" />
+    <Project Path="src/CompanyScorecard.SharedKernel/CompanyScorecard.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Customers/">
+    <Project Path="src/Modules/Customers/CompanyScorecard.Customers.Contracts/CompanyScorecard.Customers.Contracts.csproj" />
+    <Project Path="src/Modules/Customers/CompanyScorecard.Customers/CompanyScorecard.Customers.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/CompanyScorecard.Identity.Contracts/CompanyScorecard.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/CompanyScorecard.Identity/CompanyScorecard.Identity.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Scorecard/">
+    <Project Path="src/Modules/Scorecard/CompanyScorecard.Scorecard.Contracts/CompanyScorecard.Scorecard.Contracts.csproj" />
+    <Project Path="src/Modules/Scorecard/CompanyScorecard.Scorecard/CompanyScorecard.Scorecard.csproj" />
+  </Folder>
+</Solution>

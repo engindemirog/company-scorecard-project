@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>company-scorecard-api</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CompanyScorecard.SharedKernel\CompanyScorecard.SharedKernel.csproj" />
+    <ProjectReference Include="..\Modules\Identity\CompanyScorecard.Identity\CompanyScorecard.Identity.csproj" />
+    <ProjectReference Include="..\Modules\Customers\CompanyScorecard.Customers\CompanyScorecard.Customers.csproj" />
+    <ProjectReference Include="..\Modules\Scorecard\CompanyScorecard.Scorecard\CompanyScorecard.Scorecard.csproj" />
+  </ItemGroup>
+</Project>
