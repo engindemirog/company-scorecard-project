@@ -36,6 +36,35 @@ public sealed class LockoutAndRateLimitTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ParallelFailures_StillLock_AndNeverFail500()
+    {
+        // Review round 1, H-2: eş zamanlı hatalar sayacı birbirinin üzerine yazamaz; ilk satır yarışı 500 vermez.
+        var owner = await RegisterAsync();
+        var clients = Enumerable.Range(0, 10).Select(_ => new AuthClient(factory.CreateHttpsClient())).ToList();
+        foreach (var c in clients)
+        {
+            await c.RefreshCsrfAsync();
+        }
+
+        var responses = await Task.WhenAll(clients.Select(c => c.Http.PostAsync(
+            new Uri("/api/auth/login", UriKind.Relative),
+            System.Net.Http.Json.JsonContent.Create(new { email = owner.Email, password = "yanlis-parola-uzun" }),
+            TestContext.Current.CancellationToken)));
+
+        Assert.All(responses, r => Assert.True(
+            r.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.TooManyRequests,
+            $"beklenmeyen durum: {(int)r.StatusCode}"));
+        Assert.True(responses.Count(r => r.StatusCode == HttpStatusCode.Unauthorized) <= 4, "kapanmadan önce en fazla 4 hata 401 alır");
+        foreach (var r in responses)
+        {
+            r.Dispose();
+        }
+
+        clients.ForEach(c => c.Dispose());
+        await AssertLoginAsync(owner.Email, owner.Password, HttpStatusCode.TooManyRequests, "login_locked");
+    }
+
+    [Fact]
     public async Task SuccessAfterFour_ResetsCounter()
     {
         var owner = await RegisterAsync();

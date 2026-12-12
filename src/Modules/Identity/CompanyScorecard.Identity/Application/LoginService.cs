@@ -2,6 +2,7 @@ using CompanyScorecard.Identity.Credentials;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace CompanyScorecard.Identity.Application;
 
@@ -75,28 +76,57 @@ public sealed partial class LoginService
             if (verdict == PasswordVerificationResult.SuccessRehashNeeded)
             {
                 credential.ReplaceHash(hasher.HashPassword(credential, trimmedPassword));
+                await credentials.SaveChangesAsync(cancellationToken);
             }
 
-            if (throttle is not null)
-            {
-                credentials.LoginThrottles.Remove(throttle);
-            }
-
-            await credentials.SaveChangesAsync(cancellationToken);
+            await credentials.LoginThrottles.Where(t => t.EmailKey == key).ExecuteDeleteAsync(cancellationToken);
             return new LoginResult.SignedIn(credential.UserId, credential.OrganizationId);
         }
 
-        if (throttle is null)
+        return await RegisterFailureAsync(key, keyHint, now, cancellationToken);
+    }
+
+    /// <summary>
+    /// Başarısız denemeyi veritabanında atomik sayar (review round 1, H-2): her adım tek bir UPDATE'tir,
+    /// eş zamanlı istekler aynı satırda sıraya girer; eşiğe ulaşan satırı yalnız bir istek kapatır ve karar
+    /// bellekteki kopyaya değil veritabanındaki değere göre verilir.
+    /// </summary>
+    private async Task<LoginResult> RegisterFailureAsync(string key, string keyHint, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var throttles = credentials.LoginThrottles;
+        if (!await throttles.AnyAsync(t => t.EmailKey == key, cancellationToken))
         {
-            throttle = new LoginThrottle(key);
-            credentials.LoginThrottles.Add(throttle);
+            throttles.Add(new LoginThrottle(key));
+            try
+            {
+                await credentials.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                // Aynı anahtar için eş zamanlı ilk hata satırı zaten açtı.
+            }
+            finally
+            {
+                credentials.ChangeTracker.Clear();
+            }
         }
 
-        var locked = throttle.RegisterFailure(now, FailureThreshold, Lockout);
-        await credentials.SaveChangesAsync(cancellationToken);
-        if (locked)
+        await throttles.Where(t => t.EmailKey == key && t.LockedUntil != null && t.LockedUntil <= now)
+            .ExecuteUpdateAsync(u => u.SetProperty(t => t.LockedUntil, (DateTimeOffset?)null).SetProperty(t => t.FailedCount, 0), cancellationToken);
+        await throttles.Where(t => t.EmailKey == key && t.LockedUntil == null)
+            .ExecuteUpdateAsync(u => u.SetProperty(t => t.FailedCount, t => t.FailedCount + 1), cancellationToken);
+        var lockedNow = await throttles.Where(t => t.EmailKey == key && t.LockedUntil == null && t.FailedCount >= FailureThreshold)
+            .ExecuteUpdateAsync(u => u.SetProperty(t => t.LockedUntil, now + Lockout).SetProperty(t => t.FailedCount, 0), cancellationToken);
+        if (lockedNow > 0)
         {
             LogLocked(logger, keyHint);
+            return new LoginResult.Locked();
+        }
+
+        var current = await throttles.AsNoTracking().SingleOrDefaultAsync(t => t.EmailKey == key, cancellationToken);
+        if (current is not null && current.IsLocked(now))
+        {
+            LogRefusedWhileLocked(logger, keyHint);
             return new LoginResult.Locked();
         }
 
