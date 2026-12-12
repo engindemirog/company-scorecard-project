@@ -1,3 +1,28 @@
+# Şirket Karnesi (Company Scorecard)
+
+KOBİ'ler için çok kiracılı yönetim karnesi: teklif → iş → gelir planı → tahsilat → hedef.
+Proje kuralları `AGENTS.md`'de; alan dili `docs/domain.md`'de. Bu deponun süreç çatısı ANEW'dir
+(aşağıdaki bölümler ANEW'in kendi açıklamasıdır).
+
+## Yerel çalıştırma
+
+Gerekenler: .NET 10 SDK, Node 26, Docker.
+
+```sh
+cp .env.example .env.local              # POSTGRES_PASSWORD'ü değiştirin
+docker compose --env-file .env.local up -d postgres
+dotnet user-secrets set "ConnectionStrings:Scorecard" \
+  "Host=localhost;Port=5432;Database=scorecard;Username=scorecard;Password=<.env.local'deki parola>" \
+  --project src/CompanyScorecard.Api
+dotnet run --project src/CompanyScorecard.Api --launch-profile http   # http://localhost:5080 (Development: migration'lar uygulanır)
+npm ci --prefix web && npm run --prefix web dev                       # http://localhost:5173, /api → 5080
+```
+
+Doğrulama: `./scripts/check` (full) · `./scripts/check --fast` (iç döngü). Integration testleri
+Docker'da kendi PostgreSQL'ini açar; yerel veritabanına dokunmaz.
+
+---
+
 # ANEW — AI Native Engineering Workspace
 
 **A general-purpose, technology-agnostic bootstrap for building software with AI — under control.**

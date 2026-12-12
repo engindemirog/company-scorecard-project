@@ -1,0 +1,27 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{json,yml,yaml,ts,tsx,js,css,html,md,props,csproj,slnx}]
+indent_size = 2
+
+[*.cs]
+dotnet_sort_system_directives_first = true
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_prefer_braces = true:warning
+dotnet_style_qualification_for_field = false:warning
+# Türkçe I tuzağı (docs/conventions.md, Known traps): kültüre bağlı karşılaştırma uyarısı
+dotnet_diagnostic.CA1304.severity = warning
+dotnet_diagnostic.CA1309.severity = warning
+dotnet_diagnostic.CA1310.severity = warning
+dotnet_diagnostic.CA1311.severity = warning
+
+# EF Core migration'ları üretilmiş koddur; stil kuralları uygulanmaz.
+[**/Migrations/*.cs]
+generated_code = true

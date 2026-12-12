@@ -19,3 +19,18 @@ Thumbs.db
 extensions/vscode/node_modules/
 extensions/vscode/out/
 extensions/vscode/*.vsix
+
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+
+# Web
+web/node_modules/
+web/dist/
+web/coverage/
+web/*.tsbuildinfo
+
+# Local env
+.env.local

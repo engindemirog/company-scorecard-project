@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\CompanyScorecard.SharedKernel\CompanyScorecard.SharedKernel.csproj" />
+    <ProjectReference Include="..\CompanyScorecard.Scorecard.Contracts\CompanyScorecard.Scorecard.Contracts.csproj" />
+  </ItemGroup>
+</Project>

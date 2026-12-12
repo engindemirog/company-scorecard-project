@@ -1,0 +1,351 @@
+/* Görsel dil: docs/brief §5 Ekran 1; mockup sürümü 1797065141-b212 (ADR-0001). */
+:root {
+  --navy: #0f172a;
+  --navy-line: #1e293b;
+  --blue: #2563eb;
+  --blue-soft: #60a5fa;
+  --ground: #f1f5f9;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #64748b;
+  --muted-on-navy: #94a3b8;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+}
+body {
+  margin: 0;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.shell {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+}
+.shell-nav {
+  flex: 0 0 220px;
+  background: var(--navy);
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.brand {
+  padding: 22px 20px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
+.brand-accent {
+  color: var(--blue-soft);
+}
+.shell-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 20px;
+  font-size: 13px;
+  text-decoration: none;
+  min-height: 44px;
+}
+.nav-item-active {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+}
+.nav-item-active:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.nav-item-disabled {
+  color: var(--muted-on-navy);
+  cursor: not-allowed;
+}
+.soon {
+  font-size: 10px;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.nav-footer {
+  margin-top: auto;
+  padding: 16px 20px;
+  font-size: 11px;
+  color: var(--muted-on-navy);
+  border-top: 1px solid var(--navy-line);
+}
+
+.shell-content {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 28px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.topbar-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 8px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.status-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.dot-up {
+  background: #16a34a;
+}
+.dot-down {
+  background: #dc2626;
+}
+.dot-unknown {
+  background: var(--muted-on-navy);
+}
+
+.page {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1240px;
+  width: 100%;
+}
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.page-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-2); /* AA: #475569 / #f1f5f9 ≈ 7:1 (spec 0001, VERIFY M-1) */
+}
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13px;
+}
+.alert-retry {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid #991b1b;
+  background: #fff;
+  color: #991b1b;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 104px;
+}
+.card-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  color: var(--ink-2);
+}
+.card-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+.card-sub {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.card-hero {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.card-hero .card-label {
+  color: #cbd5e1;
+}
+.card-hero .card-value {
+  color: #fff;
+}
+.card-hero .card-sub {
+  color: #93c5fd;
+}
+.skeleton {
+  border-radius: 6px;
+  background: var(--line);
+}
+.card-hero .skeleton {
+  background: var(--navy-line);
+}
+.skeleton-value {
+  height: 24px;
+  width: 60%;
+}
+.skeleton-sub {
+  height: 10px;
+  width: 40%;
+}
+
+.panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+.panel-chart {
+  flex: 2 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.panel-column {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.panel-title {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  color: var(--ink-2);
+}
+.panel-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.chart-empty {
+  height: 220px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 16px;
+  color: var(--ink-3);
+}
+.chart-empty-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+.chart-empty-hint {
+  font-size: 12px;
+  max-width: 340px;
+}
+
+@media (max-width: 1100px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .shell-nav {
+    flex-basis: 100%;
+    min-height: auto;
+  }
+  .topbar {
+    padding: 12px 16px;
+  }
+  .page {
+    padding: 16px;
+  }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel-chart {
+    flex-basis: 100%;
+  }
+}
