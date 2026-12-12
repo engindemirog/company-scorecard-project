@@ -1,6 +1,6 @@
 # Spec 0001 — Walking skeleton: Karne kabuğu, sistem durumu, kiracı filtresi iskeleti
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0001-plan.md`
 - Self-critique: done
@@ -74,24 +74,24 @@ kimlik doğrulama, karne hesapları, herhangi bir iş verisi ekranı veya veri d
   walking skeleton tek yetenektir ve kiracı filtresi onun güvenlik temelidir; AC-9…AC-11 altyapı kanıtıdır.
 
 ## Acceptance criteria
-- [ ] AC-1 — Sağlıklı sistemde uygulama açıldığında menü altı öğeyi sırasıyla gösterir; Karne etkin (geçerli sayfa), diğer beşi "yakında" etiketli, pasif ve tıklanamaz (S-1).
-- [ ] AC-2 — Sağlıklı sistemde sistem durumu "API ✓ çalışıyor" ve "Veritabanı ✓ çalışıyor" gösterir (S-1).
-- [ ] AC-3 — Boş durumda dört kahraman kart "—" ve "Henüz veri yok", grafik alanı "Henüz grafik yok", Geciken Tahsilatlar "Geciken tahsilat yok.", Gider Dağılımı "Henüz gider girilmedi." gösterir; başlık Gereksinim 2'deki biçimdedir (S-1).
-- [ ] AC-4 — Durum kontrolü sürerken (açılışta ve "Tekrar dene" sonrasında) "Sistem durumu: kontrol ediliyor…" ve kartlarda iskelet çubuklar görünür (S-2).
-- [ ] AC-5 — API 5 saniye içinde yanıt vermediğinde ya da ulaşılamadığında kabuk açılır, "API'ye ulaşılamıyor." uyarısı ve "Tekrar dene" görünür, veritabanı "— bilinmiyor" gösterilir; "Tekrar dene" kontrolü yeniden çalıştırır (S-3).
-- [ ] AC-6 — API çalışıp veritabanına ulaşılamadığında "Veritabanına ulaşılamıyor." uyarısı, API ✓ ve Veritabanı ✕ görünür (S-4).
-- [ ] AC-7 — 375 px genişlikte menü gizlidir, "Menüyü aç" düğmesi menüyü açar, kartlar alt alta dizilir ve yatay kaydırma oluşmaz (S-5).
-- [ ] AC-8 — Erişilebilirlik: menü ve düğmeler yalnız klavyeyle kullanılabilir; pasif öğeler devre dışı olarak duyurulur; uyarı `alert`, durum canlı bölgedir; sayfa dili `tr`; otomatik erişilebilirlik denetiminde ihlal yoktur.
-- [ ] AC-9 — Sistem durumu yanıtı, veritabanı çalışmazken bile yalnız bileşen başına durum içerir; bağlantı bilgisi, hata metni, yığın izi ya da sürüm içermez.
-- [ ] AC-10 — A ve B organizasyonlarının kayıtları varken A bağlamında yapılan sorgu yalnız A'nınkileri, B bağlamında yalnız B'ninkileri döndürür; organizasyon bağlamı olmadan yapılan sorgu hata verir ve API iç ayrıntısız 500 + `traceId` döndürür; kiracı filtresi olmayan organizasyona ait bir kayıt türü mimari testinde kırmızıdır (F-4).
-- [ ] AC-11 — `./scripts/check` ve `./scripts/check --fast` gerçek adımlarla yeşildir; residue testi iki profilde temizdir; F-1…F-6'nın her biri check'te çalışır ve bilerek yapılan bir ihlal check'i kırmızıya çevirir; adımlar etkinleştirilirken test sayısı korunur.
+- [x] AC-1 — Sağlıklı sistemde uygulama açıldığında menü altı öğeyi sırasıyla gösterir; Karne etkin (geçerli sayfa), diğer beşi "yakında" etiketli, pasif ve tıklanamaz (S-1).
+- [x] AC-2 — Sağlıklı sistemde sistem durumu "API ✓ çalışıyor" ve "Veritabanı ✓ çalışıyor" gösterir (S-1).
+- [x] AC-3 — Boş durumda dört kahraman kart "—" ve "Henüz veri yok", grafik alanı "Henüz grafik yok", Geciken Tahsilatlar "Geciken tahsilat yok.", Gider Dağılımı "Henüz gider girilmedi." gösterir; başlık Gereksinim 2'deki biçimdedir (S-1).
+- [x] AC-4 — Durum kontrolü sürerken (açılışta ve "Tekrar dene" sonrasında) "Sistem durumu: kontrol ediliyor…" ve kartlarda iskelet çubuklar görünür (S-2).
+- [x] AC-5 — API 5 saniye içinde yanıt vermediğinde ya da ulaşılamadığında kabuk açılır, "API'ye ulaşılamıyor." uyarısı ve "Tekrar dene" görünür, veritabanı "— bilinmiyor" gösterilir; "Tekrar dene" kontrolü yeniden çalıştırır (S-3).
+- [x] AC-6 — API çalışıp veritabanına ulaşılamadığında "Veritabanına ulaşılamıyor." uyarısı, API ✓ ve Veritabanı ✕ görünür (S-4).
+- [x] AC-7 — 375 px genişlikte menü gizlidir, "Menüyü aç" düğmesi menüyü açar, kartlar alt alta dizilir ve yatay kaydırma oluşmaz (S-5).
+- [x] AC-8 — Erişilebilirlik: menü ve düğmeler yalnız klavyeyle kullanılabilir; pasif öğeler devre dışı olarak duyurulur; uyarı `alert`, durum canlı bölgedir; sayfa dili `tr`; otomatik erişilebilirlik denetiminde ihlal yoktur.
+- [x] AC-9 — Sistem durumu yanıtı, veritabanı çalışmazken bile yalnız bileşen başına durum içerir; bağlantı bilgisi, hata metni, yığın izi ya da sürüm içermez.
+- [x] AC-10 — A ve B organizasyonlarının kayıtları varken A bağlamında yapılan sorgu yalnız A'nınkileri, B bağlamında yalnız B'ninkileri döndürür; organizasyon bağlamı olmadan yapılan sorgu hata verir ve API iç ayrıntısız 500 + `traceId` döndürür; kiracı filtresi olmayan organizasyona ait bir kayıt türü mimari testinde kırmızıdır (F-4).
+- [x] AC-11 — `./scripts/check` ve `./scripts/check --fast` gerçek adımlarla yeşildir; residue testi iki profilde temizdir; F-1…F-6'nın her biri check'te çalışır ve bilerek yapılan bir ihlal check'i kırmızıya çevirir; adımlar etkinleştirilirken test sayısı korunur.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
