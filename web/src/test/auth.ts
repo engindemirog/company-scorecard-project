@@ -82,6 +82,13 @@ export const auth = {
     ),
   registerGatewayError: () =>
     server.use(http.post("/api/auth/register", () => new HttpResponse("<html>", { status: 502 }))),
+  csrfSlow: (ms: number) =>
+    server.use(
+      http.get("/api/auth/csrf", async () => {
+        await delay(ms);
+        return HttpResponse.json({ token: "csrf-slow" });
+      }),
+    ),
   registerNever: () =>
     server.use(
       http.post("/api/auth/register", async () => {

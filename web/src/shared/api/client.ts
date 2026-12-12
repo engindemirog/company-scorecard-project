@@ -36,7 +36,10 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthReport> {
   }
 }
 
-/** Kayıt ve giriş isteklerinin zaman aşımı: yanıt gelmezse "Sunucuya ulaşılamıyor" (spec 0002, AC-13). */
+/**
+ * Kayıt, giriş ve çıkışın toplam süresi: CSRF belirtecinin alınması ve olası tek yeniden deneme dahil
+ * tüm işlem bu süreyi aşarsa "Sunucuya ulaşılamıyor" (spec 0002, AC-13; review round 1, L-2).
+ */
 export const REQUEST_TIMEOUT_MS = 5000;
 
 export type Role = "owner";
@@ -75,13 +78,13 @@ export class ApiProblemError extends Error {
 
 let csrfToken: Promise<string> | null = null;
 
-/** CSRF belirteci oturuma bağlıdır: giriş, kayıt ve çıkıştan sonra yenisi alınır. */
-function resetCsrfToken() {
+/** CSRF belirteci oturuma bağlıdır: giriş, kayıt ve çıkıştan sonra yenisi alınır. Testler de temiz başlamak için çağırır. */
+export function resetCsrfToken() {
   csrfToken = null;
 }
 
-function fetchCsrfToken(): Promise<string> {
-  csrfToken ??= request("/api/auth/csrf", { method: "GET" }).then(async (response) => {
+function fetchCsrfToken(signal: AbortSignal): Promise<string> {
+  csrfToken ??= request("/api/auth/csrf", { method: "GET" }, signal).then(async (response) => {
     const body = (await readJson(response)) as { token?: unknown } | null;
     if (!response.ok || typeof body?.token !== "string") throw new ApiUnreachableError("csrf");
     return body.token;
@@ -90,21 +93,31 @@ function fetchCsrfToken(): Promise<string> {
   return csrfToken;
 }
 
-/** Ağ hatası ve zaman aşımı "ulaşılamıyor"dur. */
-async function request(path: string, init: RequestInit): Promise<Response> {
+/** İşlemin tamamına tek bir son tarih koyar; süre dolunca işlemin bütün istekleri iptal olur. */
+async function withDeadline<T>(operation: (signal: AbortSignal) => Promise<T>): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await operation(controller.signal);
+  } catch (error) {
+    throw controller.signal.aborted ? new ApiUnreachableError("timeout") : error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Ağ hatası ve iptal "ulaşılamıyor"dur. Son tarih verilmezse istek kendi süresiyle sınırlanır. */
+async function request(path: string, init: RequestInit, signal?: AbortSignal): Promise<Response> {
+  if (!signal) return withDeadline((own) => request(path, init, own));
   try {
     return await fetch(path, {
       ...init,
       credentials: "same-origin",
-      signal: controller.signal,
+      signal,
       headers: { Accept: "application/json", ...init.headers },
     });
   } catch {
     throw new ApiUnreachableError();
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -137,18 +150,22 @@ function isCurrentUser(value: unknown): value is CurrentUser {
 }
 
 /** CSRF korumalı POST; belirteç bayatsa (csrf_invalid) bir kez yenisiyle dener. */
-async function post(path: string, body?: unknown, retried = false): Promise<Response> {
-  const token = await fetchCsrfToken();
-  const response = await request(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+async function post(path: string, signal: AbortSignal, body?: unknown, retried = false): Promise<Response> {
+  const token = await fetchCsrfToken(signal);
+  const response = await request(
+    path,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    },
+    signal,
+  );
   if (response.status === 400 && !retried) {
     const problem = await problemFrom(response.clone());
     if (problem instanceof ApiProblemError && problem.code === "csrf_invalid") {
       resetCsrfToken();
-      return post(path, body, true);
+      return post(path, signal, body, true);
     }
   }
   return response;
@@ -173,15 +190,19 @@ export async function getCurrentUser(): Promise<CurrentUser> {
 }
 
 export async function register(input: Record<RegisterField, string>): Promise<SignedIn> {
-  return signedIn(await post("/api/auth/register", input));
+  return withDeadline(async (signal) => signedIn(await post("/api/auth/register", signal, input)));
 }
 
 export async function login(email: string, password: string, returnUrl: string | null): Promise<SignedIn> {
-  return signedIn(await post("/api/auth/login", { email, password, returnUrl }));
+  return withDeadline(async (signal) =>
+    signedIn(await post("/api/auth/login", signal, { email, password, returnUrl })),
+  );
 }
 
 export async function logout(): Promise<void> {
-  const response = await post("/api/auth/logout");
-  if (!response.ok && response.status !== 401) throw await problemFrom(response);
+  await withDeadline(async (signal) => {
+    const response = await post("/api/auth/logout", signal);
+    if (!response.ok && response.status !== 401) throw await problemFrom(response);
+  });
   resetCsrfToken();
 }

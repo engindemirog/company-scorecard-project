@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Root } from "../../app/App";
-import { REQUEST_TIMEOUT_MS } from "../../shared/api/client";
+import { REQUEST_TIMEOUT_MS, resetCsrfToken } from "../../shared/api/client";
 import { at, auth, sent } from "../../test/auth";
 import { FIXED_NOW, health } from "../../test/health";
 
@@ -138,5 +138,21 @@ describe("RegisterPage (spec 0002, S-1…S-4, S-9)", () => {
     expect(screen.getByLabelText("Adınız ve soyadınız")).toHaveValue("Ayşe Yılmaz");
     expect(screen.getByLabelText("E-posta")).toHaveValue("ayse@atlasmuhendislik.com.tr");
     expect(screen.getByLabelText("Parola")).toHaveValue("");
+  });
+
+  it("one 5 s deadline covers the CSRF token fetch and the request", async () => {
+    // Belirteç 4 sn'de gelir, kayıt hiç yanıt vermez: uyarı 9. değil 5. saniyede çıkar (review round 1, L-2).
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    resetCsrfToken();
+    const user = await openRegister(userEvent.setup({ advanceTimers: vi.advanceTimersByTime }));
+    auth.csrfSlow(4000);
+    auth.registerNever();
+    await fillValid(user);
+    await user.click(screen.getByRole("button", { name: "Kaydol ve karneye geç" }));
+
+    await act(() => vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sunucuya ulaşılamıyor.");
+    expect(screen.getByRole("button", { name: "Kaydol ve karneye geç" })).toBeEnabled();
   });
 });
