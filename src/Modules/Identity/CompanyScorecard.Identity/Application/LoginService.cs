@@ -16,7 +16,11 @@ public abstract record LoginResult
     public sealed record Locked : LoginResult;
 }
 
-/// <summary>E-posta + parola girişi, art arda 5 hatada 15 dakika kapanma (spec 0002, Gereksinim 6–7).</summary>
+/// <summary>
+/// Başarısız giriş ve kapanma olayları e-postadan türetilen hiçbir değer taşımadan loglanır: tuzsuz özetin
+/// bir öneki bile aday e-postayı doğrulatır (spec 0002, AC-16; review round 1, M-1).
+/// </summary>
+/// <remarks>E-posta + parola girişi, art arda 5 hatada 15 dakika kapanma (spec 0002, Gereksinim 6–7).</remarks>
 public sealed partial class LoginService
 {
     public const int FailureThreshold = 5;
@@ -57,14 +61,13 @@ public sealed partial class LoginService
         }
 
         var key = EmailAddress.ThrottleKey(trimmedEmail);
-        var keyHint = key[..8];
         var now = time.GetUtcNow();
         var throttle = await credentials.LoginThrottles.SingleOrDefaultAsync(t => t.EmailKey == key, cancellationToken);
         if (throttle is not null && throttle.IsLocked(now))
         {
             // Kapanma sürerken doğru parola da reddedilir; özet yine hesaplanır (plan 0002, R-6).
             hasher.VerifyHashedPassword(null!, DummyHash, trimmedPassword);
-            LogRefusedWhileLocked(logger, keyHint);
+            LogRefusedWhileLocked(logger);
             return new LoginResult.Locked();
         }
 
@@ -83,7 +86,7 @@ public sealed partial class LoginService
             return new LoginResult.SignedIn(credential.UserId, credential.OrganizationId);
         }
 
-        return await RegisterFailureAsync(key, keyHint, now, cancellationToken);
+        return await RegisterFailureAsync(key, now, cancellationToken);
     }
 
     /// <summary>
@@ -91,7 +94,7 @@ public sealed partial class LoginService
     /// eş zamanlı istekler aynı satırda sıraya girer; eşiğe ulaşan satırı yalnız bir istek kapatır ve karar
     /// bellekteki kopyaya değil veritabanındaki değere göre verilir.
     /// </summary>
-    private async Task<LoginResult> RegisterFailureAsync(string key, string keyHint, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task<LoginResult> RegisterFailureAsync(string key, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var throttles = credentials.LoginThrottles;
         if (!await throttles.AnyAsync(t => t.EmailKey == key, cancellationToken))
@@ -119,18 +122,18 @@ public sealed partial class LoginService
             .ExecuteUpdateAsync(u => u.SetProperty(t => t.LockedUntil, now + Lockout).SetProperty(t => t.FailedCount, 0), cancellationToken);
         if (lockedNow > 0)
         {
-            LogLocked(logger, keyHint);
+            LogLocked(logger);
             return new LoginResult.Locked();
         }
 
         var current = await throttles.AsNoTracking().SingleOrDefaultAsync(t => t.EmailKey == key, cancellationToken);
         if (current is not null && current.IsLocked(now))
         {
-            LogRefusedWhileLocked(logger, keyHint);
+            LogRefusedWhileLocked(logger);
             return new LoginResult.Locked();
         }
 
-        LogFailed(logger, keyHint);
+        LogFailed(logger);
         return new LoginResult.WrongCredentials();
     }
 
@@ -159,12 +162,12 @@ public sealed partial class LoginService
         return path is "/giris" or "/kayit" ? DefaultReturnUrl : returnUrl;
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "login failed (key {KeyHint})")]
-    private static partial void LogFailed(ILogger logger, string keyHint);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "login failed")]
+    private static partial void LogFailed(ILogger logger);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "login locked for 15 minutes (key {KeyHint})")]
-    private static partial void LogLocked(ILogger logger, string keyHint);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "login locked for 15 minutes")]
+    private static partial void LogLocked(ILogger logger);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "login refused while locked (key {KeyHint})")]
-    private static partial void LogRefusedWhileLocked(ILogger logger, string keyHint);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "login refused while locked")]
+    private static partial void LogRefusedWhileLocked(ILogger logger);
 }

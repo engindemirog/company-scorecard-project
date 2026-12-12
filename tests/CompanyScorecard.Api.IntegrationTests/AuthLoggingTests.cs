@@ -1,3 +1,5 @@
+using CompanyScorecard.Identity.Application;
+
 namespace CompanyScorecard.Api.IntegrationTests;
 
 /// <summary>spec 0002, AC-16: parola hiç, e-posta yalnız maskeli loglanır; başarısız giriş ve kapanma kişisel veri taşımaz.</summary>
@@ -47,6 +49,12 @@ public sealed class AuthLoggingTests : IAsyncDisposable
         Assert.Contains(loginEvents, l => l.Contains("login locked", StringComparison.Ordinal));
         Assert.Contains(loginEvents, l => l.Contains("login refused while locked", StringComparison.Ordinal));
         Assert.All(loginEvents, l => Assert.DoesNotContain("@", l, StringComparison.Ordinal));
+
+        // E-postadan türetilen değer (kısıtlama anahtarı ya da öneki) de loglanmaz (review round 1, M-1).
+        foreach (var derived in new[] { EmailAddress.ThrottleKey(email), EmailAddress.ThrottleKey(unknown) })
+        {
+            Assert.DoesNotContain(lines, l => l.Contains(derived[..8], StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     public async ValueTask DisposeAsync() => await factory.DisposeAsync();
