@@ -43,15 +43,6 @@ public sealed class ScorecardApiFactory : WebApplicationFactory<Program>
         await scope.ServiceProvider.GetRequiredService<CustomersDbContext>().Database.MigrateAsync();
     }
 
-    /// <summary>HTTPS adresli istemci: Secure çerezler yalnız HTTPS'te gönderilir.</summary>
-    public HttpClient CreateHttpsClient(bool handleCookies = true) =>
-        CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false,
-            HandleCookies = handleCookies,
-        });
-
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -83,6 +74,21 @@ public sealed class ScorecardApiFactory : WebApplicationFactory<Program>
             });
             next(app);
         };
+    }
+}
+
+public static class ScorecardApiFactoryExtensions
+{
+    /// <summary>HTTPS adresli istemci: Secure çerezler yalnız HTTPS'te gönderilir.</summary>
+    public static HttpClient CreateHttpsClient(this WebApplicationFactory<Program> factory, bool handleCookies = true)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+            HandleCookies = handleCookies,
+        });
     }
 }
 

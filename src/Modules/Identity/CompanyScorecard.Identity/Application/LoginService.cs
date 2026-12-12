@@ -28,7 +28,12 @@ public sealed partial class LoginService
     private readonly IPasswordHasher<Credential> hasher;
     private readonly TimeProvider time;
     private readonly ILogger<LoginService> logger;
-    private readonly Lazy<string> dummyHash;
+
+    /// <summary>
+    /// Zamanlama eşitleyici sahte özet: süreç başına bir kez üretilir. Servis istek başına oluşturulduğu
+    /// için örnek alanında tutulsaydı her istekte yeniden hesaplanır ve süre farkı doğardı (review round 1, H-1).
+    /// </summary>
+    private static string? dummyHash;
 
     public LoginService(CredentialsDbContext credentials, IPasswordHasher<Credential> hasher, TimeProvider time, ILogger<LoginService> logger)
     {
@@ -36,8 +41,10 @@ public sealed partial class LoginService
         this.hasher = hasher;
         this.time = time;
         this.logger = logger;
-        dummyHash = new Lazy<string>(() => hasher.HashPassword(null!, "timing-equaliser-not-a-password"));
     }
+
+    private string DummyHash =>
+        LazyInitializer.EnsureInitialized(ref dummyHash, () => hasher.HashPassword(null!, "timing-equaliser-not-a-password"));
 
     public async Task<LoginResult> LoginAsync(string? email, string? password, CancellationToken cancellationToken)
     {
@@ -55,14 +62,14 @@ public sealed partial class LoginService
         if (throttle is not null && throttle.IsLocked(now))
         {
             // Kapanma sürerken doğru parola da reddedilir; özet yine hesaplanır (plan 0002, R-6).
-            hasher.VerifyHashedPassword(null!, dummyHash.Value, trimmedPassword);
+            hasher.VerifyHashedPassword(null!, DummyHash, trimmedPassword);
             LogRefusedWhileLocked(logger, keyHint);
             return new LoginResult.Locked();
         }
 
         var normalized = EmailAddress.Normalize(trimmedEmail);
         var credential = await credentials.Credentials.SingleOrDefaultAsync(c => c.EmailNormalized == normalized, cancellationToken);
-        var verdict = hasher.VerifyHashedPassword(credential!, credential?.PasswordHash ?? dummyHash.Value, trimmedPassword);
+        var verdict = hasher.VerifyHashedPassword(credential!, credential?.PasswordHash ?? DummyHash, trimmedPassword);
         if (credential is not null && verdict != PasswordVerificationResult.Failed)
         {
             if (verdict == PasswordVerificationResult.SuccessRehashNeeded)

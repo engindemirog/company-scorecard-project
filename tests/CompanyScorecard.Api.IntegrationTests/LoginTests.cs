@@ -1,5 +1,9 @@
 using System.Net;
 using System.Text.Json;
+using CompanyScorecard.Identity.Credentials;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CompanyScorecard.Api.IntegrationTests;
 
@@ -76,7 +80,62 @@ public sealed class LoginTests : IAsyncDisposable
         Assert.Equal(Shape(a), Shape(b));
     }
 
+    [Fact]
+    public async Task EveryLoginPath_ComputesExactlyOneHash()
+    {
+        // Plan 0002, R-6 / review round 1, H-1: kayıtlı, kayıtsız ve kapanmış e-posta aynı işi yapar;
+        // süre yerine işi sayar (docs/testing.md, determinizm).
+        var counter = new CountingHasher();
+        await using var counted = factory.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<IPasswordHasher<Credential>>(counter)));
+        using var registrar = new AuthClient(counted.CreateHttpsClient());
+        var owner = await registrar.RegisterOwnerAsync();
+        using var client = new AuthClient(counted.CreateHttpsClient());
+        using (await client.LoginAsync(AuthClient.NewEmail(), "isinma-istegi-uzun"))
+        {
+        }
+
+        async Task<int> HashesFor(string email, string password)
+        {
+            counter.Reset();
+            using var response = await client.LoginAsync(email, password);
+            return counter.Count;
+        }
+
+        Assert.Equal(1, await HashesFor(owner.Email, owner.Password + "x"));
+        Assert.Equal(1, await HashesFor(AuthClient.NewEmail(), owner.Password));
+        var locked = AuthClient.NewEmail();
+        for (var attempt = 1; attempt <= 5; attempt++)
+        {
+            await HashesFor(locked, "yanlis-parola-uzun");
+        }
+
+        Assert.Equal(1, await HashesFor(locked, "yanlis-parola-uzun"));
+        Assert.Equal(1, await HashesFor(owner.Email, owner.Password));
+    }
+
     public async ValueTask DisposeAsync() => await factory.DisposeAsync();
+
+    private sealed class CountingHasher : IPasswordHasher<Credential>
+    {
+        private readonly PasswordHasher<Credential> inner = new();
+        private int count;
+
+        public int Count => Volatile.Read(ref count);
+
+        public void Reset() => Interlocked.Exchange(ref count, 0);
+
+        public string HashPassword(Credential user, string password)
+        {
+            Interlocked.Increment(ref count);
+            return inner.HashPassword(user, password);
+        }
+
+        public PasswordVerificationResult VerifyHashedPassword(Credential user, string hashedPassword, string providedPassword)
+        {
+            Interlocked.Increment(ref count);
+            return inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
+        }
+    }
 
     /// <summary>İsteğe özgü traceId dışındaki her alan.</summary>
     private static string Shape(JsonElement problem) =>
