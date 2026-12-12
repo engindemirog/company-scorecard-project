@@ -3,7 +3,7 @@ import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
-const features = ["karne", "teklif-hatti", "isler", "giderler", "hedefler", "ice-aktarim", "ayarlar"];
+const features = ["auth", "karne", "teklif-hatti", "isler", "giderler", "hedefler", "ice-aktarim", "ayarlar"];
 
 export default tseslint.config(
   { ignores: ["dist", "node_modules", "coverage"] },
