@@ -14,13 +14,14 @@ docker compose --env-file .env.local up -d postgres
 dotnet user-secrets set "ConnectionStrings:Scorecard" \
   "Host=localhost;Port=5432;Database=scorecard;Username=scorecard;Password=<.env.local'deki parola>" \
   --project src/CompanyScorecard.Api
-dotnet run --project src/CompanyScorecard.Api --launch-profile http   # http://localhost:5080 (Development: migration'lar uygulanır)
-npm ci --prefix web && npm run --prefix web dev                       # http://localhost:5173, /api → 5080
+dotnet dev-certs https --trust                                          # bir kez: yerel HTTPS sertifikası
+dotnet run --project src/CompanyScorecard.Api --launch-profile https  # https://localhost:5081 (Development: migration'lar uygulanır)
+npm ci --prefix web && npm run --prefix web dev                       # http://localhost:5173, /api → https://localhost:5081
 ```
 
 İlk açılışta http://localhost:5173/kayit adresinden bir kurum kaydedin; kaydı yapan kişi Sahip olarak
-giriş yapmış olur. Oturum çerezi `Secure`dur: tarayıcılar `http://localhost`ta bunu kabul eder, başka
-bir alan adında HTTPS gerekir.
+giriş yapmış olur. API yalnız HTTPS'te çalışır: oturum ve CSRF çerezleri `Secure`dur ve sunucu düz HTTP
+isteğinde CSRF belirteci üretmez. Tarayıcılar `http://localhost`taki Vite sayfasında bu çerezleri kabul eder.
 
 Doğrulama: `./scripts/check` (full) · `./scripts/check --fast` (iç döngü). Integration testleri
 Docker'da kendi PostgreSQL'ini açar; yerel veritabanına dokunmaz.
