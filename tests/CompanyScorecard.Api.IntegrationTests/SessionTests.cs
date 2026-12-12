@@ -18,15 +18,29 @@ public sealed class SessionTests : IAsyncDisposable
     [Fact]
     public async Task Idle8Hours_Expires()
     {
-        await client.RegisterOwnerAsync();
+        var owner = await client.RegisterOwnerAsync();
+        Assert.NotNull(owner.SessionCookie);
+        var cookie = owner.SessionCookie.Split(';')[0];
 
         factory.Time.Advance(TimeSpan.FromHours(8) - TimeSpan.FromMinutes(1));
         await AssertMeAsync(HttpStatusCode.OK, code: null);
 
         factory.Time.Advance(TimeSpan.FromHours(8));
-        await AssertMeAsync(HttpStatusCode.Unauthorized, "session_expired");
 
-        // Süresi dolan oturum geri gelmez; sonraki istek yine oturumsuzdur.
+        // Aynı çerezle gelen her istek "süresi doldu" der: eş zamanlı iki istek ya da yenileme mesajı kaybettirmez
+        // (VERIFY round 1, L-1). Süresi dolan oturum geri gelmez.
+        using var replay = factory.CreateHttpsClient(handleCookies: false);
+        foreach (var attempt in Enumerable.Range(1, 2))
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+            request.Headers.Add("Cookie", cookie);
+            using var response = await replay.SendAsync(request, TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+            Assert.Equal("session_expired", (await AuthClient.ProblemAsync(response)).GetProperty("code").GetString());
+        }
+
+        // Çerezi silinmiş tarayıcı artık oturumsuzdur.
+        await AssertMeAsync(HttpStatusCode.Unauthorized, "session_expired");
         await AssertMeAsync(HttpStatusCode.Unauthorized, "unauthenticated");
     }
 

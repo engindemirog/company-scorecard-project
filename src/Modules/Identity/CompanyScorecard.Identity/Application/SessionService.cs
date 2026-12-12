@@ -53,10 +53,10 @@ public sealed class SessionService
         }
 
         var now = time.GetUtcNow();
+        // Süresi dolan oturum kapatılmaz: durum zamandan türetilir, aynı çerezle gelen her istek "süresi doldu"
+        // yanıtını alır (eş zamanlı istekler, yenileme, ikinci sekme). Yalnız çıkış oturumu kapatır (VERIFY round 1, L-1).
         if (now - session.LastSeenAt >= IdleTimeout || now - session.CreatedAt >= AbsoluteTimeout)
         {
-            session.Revoke(now);
-            await credentials.SaveChangesAsync(cancellationToken);
             return SessionState.Expired;
         }
 
