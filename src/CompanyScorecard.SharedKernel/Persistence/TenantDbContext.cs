@@ -30,6 +30,18 @@ public abstract class TenantDbContext : DbContext
     protected Guid CurrentOrganizationId =>
         tenantContext.OrganizationId ?? throw new TenantContextMissingException();
 
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        GuardTenantWrites();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        GuardTenantWrites();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
@@ -47,8 +59,24 @@ public abstract class TenantDbContext : DbContext
         }
     }
 
+    /// <summary>
+    /// Yazma koruması (B-10): eklenen, değişen ya da silinen her organizasyona ait kayıt bağlamdaki
+    /// organizasyona ait olmalı. Bağlam yoksa ya da kayıt başka organizasyonunsa hiçbir şey yazılmaz.
+    /// </summary>
+    private void GuardTenantWrites()
+    {
+        foreach (var entry in ChangeTracker.Entries<ITenantOwned>())
+        {
+            if (entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted
+                && entry.Entity.OrganizationId != CurrentOrganizationId)
+            {
+                throw new TenantContextMissingException("tenant mismatch on write");
+            }
+        }
+    }
+
     private void ApplyTenantFilter<TEntity>(ModelBuilder modelBuilder)
-        where TEntity : class, ITenantOwned
+    where TEntity : class, ITenantOwned
     {
         Expression<Func<TEntity, bool>> filter = e => e.OrganizationId == CurrentOrganizationId;
         modelBuilder.Entity<TEntity>().HasQueryFilter(TenantFilterName, filter);
