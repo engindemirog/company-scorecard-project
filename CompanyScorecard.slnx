@@ -16,4 +16,7 @@
     <Project Path="src/Modules/Scorecard/CompanyScorecard.Scorecard.Contracts/CompanyScorecard.Scorecard.Contracts.csproj" />
     <Project Path="src/Modules/Scorecard/CompanyScorecard.Scorecard/CompanyScorecard.Scorecard.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CompanyScorecard.Architecture.Tests/CompanyScorecard.Architecture.Tests.csproj" />
+  </Folder>
 </Solution>
