@@ -181,7 +181,7 @@ body {
 .page-note {
   margin: 4px 0 0;
   font-size: 12px;
-  color: var(--ink-3);
+  color: var(--ink-2); /* AA: #475569 / #f1f5f9 ≈ 7:1 (spec 0001, VERIFY M-1) */
 }
 .alert {
   display: flex;
