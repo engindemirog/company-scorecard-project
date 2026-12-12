@@ -94,7 +94,7 @@ public sealed class ArchitectureTests
             foreach (var entityType in context.Model.GetEntityTypes().Where(e => typeof(ITenantOwned).IsAssignableFrom(e.ClrType)))
             {
                 Assert.True(
-                    entityType.GetDeclaredQueryFilters().Count > 0,
+                    entityType.GetDeclaredQueryFilters().Any(f => f.Key == TenantDbContext.TenantFilterName),
                     $"{contextType.Name}.{entityType.ClrType.Name} organizasyona ait ama kiracı filtresi yok (F-4)");
             }
         }

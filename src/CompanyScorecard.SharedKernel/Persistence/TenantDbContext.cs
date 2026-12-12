@@ -12,6 +12,12 @@ namespace CompanyScorecard.SharedKernel.Persistence;
 /// </summary>
 public abstract class TenantDbContext : DbContext
 {
+    /// <summary>
+    /// Kiracı filtresinin adı. İsimli filtre, türetilmiş bir context'in isimsiz bir filtreyle onu sessizce
+    /// ezmesini engeller: EF isimli ve isimsiz filtrelerin karışmasına model kurulumunda izin vermez.
+    /// </summary>
+    public const string TenantFilterName = "tenant";
+
     private readonly ITenantContext tenantContext;
 
     protected TenantDbContext(DbContextOptions options, ITenantContext tenantContext)
@@ -45,6 +51,6 @@ public abstract class TenantDbContext : DbContext
         where TEntity : class, ITenantOwned
     {
         Expression<Func<TEntity, bool>> filter = e => e.OrganizationId == CurrentOrganizationId;
-        modelBuilder.Entity<TEntity>().HasQueryFilter(filter);
+        modelBuilder.Entity<TEntity>().HasQueryFilter(TenantFilterName, filter);
     }
 }
