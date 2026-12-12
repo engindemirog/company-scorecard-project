@@ -1,6 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- Parola özetleyicisi (PasswordHasher, ADR-0002) ve DI/log soyutlamaları paylaşımlı çerçeveden. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\breached-passwords.txt.gz" LogicalName="CompanyScorecard.Identity.Resources.breached-passwords.txt.gz" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\CompanyScorecard.SharedKernel\CompanyScorecard.SharedKernel.csproj" />
