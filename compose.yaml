@@ -1,0 +1,15 @@
+# Yalnız yerel geliştirme veritabanı (README, "Yerel çalıştırma"). Testler bunu kullanmaz:
+# integration testleri her çalıştırmada kendi konteynerini açar (Testcontainers).
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: scorecard
+      POSTGRES_USER: scorecard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env.local içinde POSTGRES_PASSWORD tanımlayın}
+    ports:
+      - "5432:5432"
+    volumes:
+      - scorecard-pg:/var/lib/postgresql
+volumes:
+  scorecard-pg:
