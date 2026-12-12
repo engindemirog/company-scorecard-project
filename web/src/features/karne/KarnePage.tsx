@@ -1,7 +1,7 @@
 import { texts } from "../../shared/ui/texts";
 
 /** Karne sayfası — walking skeleton'da yalnız boş ve yükleniyor durumları (spec 0001, S-1/S-2). */
-export function KarnePage({ loading }: { loading: boolean }) {
+export function KarnePage({ loading, quarter }: { loading: boolean; quarter: number }) {
   return (
     <>
       <div>
@@ -9,7 +9,7 @@ export function KarnePage({ loading }: { loading: boolean }) {
         <p className="page-note">{texts.karne.vatNote}</p>
       </div>
       <div className="cards">
-        {texts.karne.cards.map((label, i) => (
+        {[texts.karne.heroCard(quarter), ...texts.karne.cards].map((label, i) => (
           <section key={label} aria-label={label} className={i === 0 ? "card card-hero" : "card"}>
             <div className="card-label">{label}</div>
             {loading ? (

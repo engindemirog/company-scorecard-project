@@ -30,7 +30,8 @@ export const texts = {
   karne: {
     heading: "Çeyreğin durumu",
     vatNote: "Tüm tutarlar KDV hariç",
-    cards: ["Q4 HEDEFİ → GERÇEKLEŞEN", "AÇIK TEKLİF HATTI", "BU AY GELİR − GİDER", "GECİKEN TAHSİLAT"],
+    heroCard: (quarter: number) => `Q${quarter} HEDEFİ → GERÇEKLEŞEN`,
+    cards: ["AÇIK TEKLİF HATTI", "BU AY GELİR − GİDER", "GECİKEN TAHSİLAT"],
     emptyValue: "—",
     noData: "Henüz veri yok",
     chartTitle: "AYLIK HEDEF VS GERÇEKLEŞME — SON 6 AY",

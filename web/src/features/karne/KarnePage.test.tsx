@@ -27,4 +27,15 @@ describe("KarnePage", () => {
     ).toBeInTheDocument();
     expect(screen.queryAllByTestId("skeleton")).toHaveLength(0);
   });
+
+  it("hero card label follows the current quarter", async () => {
+    health.ok();
+    // 31 Aralık 2026 22:30 UTC = 1 Ocak 2027 01:30 İstanbul → 2027 Q1
+    render(<App now={() => new Date("2026-12-31T22:30:00Z")} />);
+    await screen.findByText("Veritabanı ✓ çalışıyor");
+
+    expect(screen.getByText("Karne — 2027 Q1")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Q1 HEDEFİ → GERÇEKLEŞEN" })).toBeInTheDocument();
+    expect(screen.queryByText("Q4 HEDEFİ → GERÇEKLEŞEN")).not.toBeInTheDocument();
+  });
 });
