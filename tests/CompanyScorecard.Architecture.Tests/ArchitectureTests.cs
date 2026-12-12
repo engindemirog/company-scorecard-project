@@ -101,6 +101,30 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
+    public void F4_TypesCarryingOrganizationId_AreTenantOwned()
+    {
+        // Domain'deki her tür ve her DbContext modelindeki her varlık: OrganizationId taşıyorsa ITenantOwned'dır
+        // (docs/architecture.md, F-4). Organization kiracının kendisidir; OrganizationId taşımaz.
+        var domainTypes = ScorecardAssemblies.SelectMany(a => a.GetTypes())
+            .Where(t => t.Namespace?.EndsWith(".Domain", StringComparison.Ordinal) == true);
+        var modelTypes = ScorecardAssemblies.SelectMany(a => a.GetTypes())
+            .Where(t => !t.IsAbstract && typeof(TenantDbContext).IsAssignableFrom(t))
+            .SelectMany(contextType =>
+            {
+                using var context = ModelOnlyContext.Create(contextType);
+                return context.Model.GetEntityTypes().Select(e => e.ClrType).ToList();
+            });
+
+        var offenders = domainTypes.Concat(modelTypes)
+            .Where(t => t.GetProperty(nameof(ITenantOwned.OrganizationId)) is not null && !typeof(ITenantOwned).IsAssignableFrom(t))
+            .Select(t => t.FullName)
+            .Distinct()
+            .ToList();
+
+        Assert.True(offenders.Count == 0, $"OrganizationId taşıyan ama ITenantOwned olmayan tür (F-4): {string.Join(", ", offenders)}");
+    }
+
+    [Fact]
     public void F5_CredentialStore_IsReachableOnlyFromIdentity()
     {
         Types().That().DoNotResideInAssembly(ModuleAssembly("Identity"))
