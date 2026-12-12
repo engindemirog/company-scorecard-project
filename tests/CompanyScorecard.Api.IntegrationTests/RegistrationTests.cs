@@ -143,6 +143,7 @@ public sealed class RegistrationTests : IAsyncDisposable
     public async Task Register_ConcurrentSameEmail_OnlyOneSucceeds()
     {
         var email = AuthClient.NewEmail();
+        var names = Enumerable.Range(0, 4).Select(i => $"Yarış {i} {Guid.NewGuid():N}").ToList();
         var clients = Enumerable.Range(0, 4).Select(_ => new AuthClient(factory.CreateHttpsClient())).ToList();
         foreach (var c in clients)
         {
@@ -152,7 +153,7 @@ public sealed class RegistrationTests : IAsyncDisposable
         var responses = await Task.WhenAll(clients.Select((c, i) =>
             c.Http.PostAsync(
                 new Uri("/api/auth/register", UriKind.Relative),
-                System.Net.Http.Json.JsonContent.Create(new { organizationName = $"Yarış {i} {Guid.NewGuid():N}", fullName = "Ayşe", email, password = AuthClient.NewPassword() }),
+                System.Net.Http.Json.JsonContent.Create(new { organizationName = names[i], fullName = "Ayşe", email, password = AuthClient.NewPassword() }),
                 Ct)));
 
         Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.OK));
@@ -163,6 +164,15 @@ public sealed class RegistrationTests : IAsyncDisposable
         }
 
         clients.ForEach(c => c.Dispose());
+
+        // Kaybeden kayıtların kurum ve kullanıcısı da geri alınır: iki depo tek işlemde (review round 1, L-5).
+        var created = 0;
+        foreach (var name in names)
+        {
+            created += await OrganizationAsync(name) is null ? 0 : 1;
+        }
+
+        Assert.Equal(1, created);
     }
 
     public async ValueTask DisposeAsync()
