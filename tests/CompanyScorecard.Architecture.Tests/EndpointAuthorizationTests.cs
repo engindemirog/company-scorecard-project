@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -23,5 +24,16 @@ public sealed class EndpointAuthorizationTests
             .ToList();
 
         Assert.True(unguarded.Count == 0, $"Politikasız uç nokta: {string.Join(", ", unguarded)}");
+    }
+
+    [Fact]
+    public async Task UnauthenticatedRequest_Returns401_NotARedirect()
+    {
+        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b.UseEnvironment("Testing"));
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        using var response = await client.GetAsync(new Uri("/api/anything", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }
