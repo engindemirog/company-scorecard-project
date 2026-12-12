@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using ArchUnitNET.Domain;
 using ArchUnitNET.Loader;
 using ArchUnitNET.xUnitV3;
@@ -14,6 +15,9 @@ namespace CompanyScorecard.Architecture.Tests;
 public sealed class ArchitectureTests
 {
     private static readonly string[] Modules = ["Identity", "Customers", "Scorecard"];
+
+    /// <summary>Kiracı-üstü kimlik deposu: F-4'ün adıyla tanınan tek istisnası (ADR-0002).</summary>
+    private const string CredentialStoreNamespace = "CompanyScorecard.Identity.Credentials";
 
     private static readonly Assembly[] ScorecardAssemblies = LoadScorecardAssemblies();
 
@@ -75,9 +79,31 @@ public sealed class ArchitectureTests
     {
         Classes().That().AreAssignableTo(typeof(DbContext)).And().ResideInNamespaceMatching(@"^CompanyScorecard\.")
             .And().AreNot(typeof(TenantDbContext))
+            .And().DoNotResideInNamespaceMatching("^" + Regex.Escape(CredentialStoreNamespace) + "$")
             .Should().BeAssignableTo(typeof(TenantDbContext))
-            .Because("her DbContext kiracı filtresini TenantDbContext'ten devralır (F-4)")
+            .Because("her DbContext kiracı filtresini TenantDbContext'ten devralır; tek istisna kimlik deposudur (F-4, ADR-0002)")
             .Check(Architecture);
+    }
+
+    [Fact]
+    public void F4_CredentialStore_IsTheOnlyUnfilteredContext_AndHoldsNoTenantData()
+    {
+        // ADR-0002: TenantDbContext'ten türemeyen DbContext yalnız kimlik deposu ad alanında olabilir;
+        // modelinde organizasyona ait (ITenantOwned) ya da Domain katmanından bir varlık bulunamaz.
+        var unfiltered = ScorecardAssemblies.SelectMany(a => a.GetTypes())
+            .Where(t => !t.IsAbstract && typeof(DbContext).IsAssignableFrom(t) && !typeof(TenantDbContext).IsAssignableFrom(t))
+            .ToList();
+
+        Assert.Equal([CredentialStoreNamespace], unfiltered.Select(t => t.Namespace).Distinct());
+        foreach (var contextType in unfiltered)
+        {
+            using var context = ModelOnlyContext.Create(contextType);
+            var offenders = context.Model.GetEntityTypes()
+                .Where(e => e.ClrType.Namespace != CredentialStoreNamespace || typeof(ITenantOwned).IsAssignableFrom(e.ClrType))
+                .Select(e => e.ClrType.FullName)
+                .ToList();
+            Assert.True(offenders.Count == 0, $"Kimlik deposunda kiracıya ait ya da yabancı varlık (ADR-0002): {string.Join(", ", offenders)}");
+        }
     }
 
     [Fact]

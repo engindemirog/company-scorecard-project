@@ -46,6 +46,7 @@
 - Yalnız eklenen varlıklar (QuoteRevision, EventLog, hedef sürümleri) için update/delete yolu yoktur.
 
 ## Known traps
+- E-posta karşılaştırması `ToUpperInvariant` ile normalize edilir; tr-TR kültüründe `ToUpper` "i"yi "İ" yapar ve aynı e-posta iki hesap açar — from spec 0002, plan R-8
 - Kültüre bağlı `ToUpper`/`ToLower`/`Compare` "i"yi "İ" yapar (Türkçe I) — kod, durum ve anahtar karşılaştırmasında `Ordinal`/`InvariantCulture` — from bootstrap 2026-12-12
 - EF Core `IgnoreQueryFilters()` ve ham SQL kiracı filtresini atlar — ikisi de yasak; gerekirse ADR — from bootstrap 2026-12-12
 - Npgsql `timestamptz`'e UTC olmayan `DateTime` yazınca hata verir — zamanı her zaman UTC üret — from bootstrap 2026-12-12
