@@ -1,6 +1,6 @@
 # Testing
 
-> **Template — filled during bootstrap.**
+> Bootstrap 2026-12-12'de dolduruldu (proje bölümleri: Frameworks & layout, What must be tested).
 
 ## The contract
 - Every acceptance criterion maps to at least one test (criterion ↔ test map lives in the plan).
@@ -8,11 +8,36 @@
 - The whole suite runs inside `scripts/check` — one command, everywhere.
 
 ## Frameworks & layout
-<!-- Test framework(s), where tests live, naming pattern. -->
+| Katman | Araç | Yer | Profil |
+|---|---|---|---|
+| Unit (backend) | xUnit v3, yerleşik `Assert` (fluent kütüphane yok) | `tests/<Modül>.Tests` | fast |
+| Mimari | ArchUnitNET (xUnit içinde) | `tests/Architecture.Tests` | fast |
+| Integration (backend) | xUnit + Testcontainers.PostgreSql + `WebApplicationFactory`; `[Trait("Category","Integration")]` | `tests/<Modül>.IntegrationTests` | full |
+| Component (önyüz) | Vitest + React Testing Library + jsdom; API sahtesi MSW | `web/src/**/*.test.tsx` | fast |
+| Lint/tip (önyüz) | ESLint, `tsc --noEmit` | `web/` | fast |
+| e2e | **Yok (v1)** — kritik zincir integration katmanında kanıtlanır; pilot sonrası ADR ile yeniden değerlendirilir | — | — |
+
+- Fast/full ayrımı **seçiciyle**: `dotnet test --filter "Category!=Integration"` (fast) ve
+  `--filter "Category=Integration"` (full). Yeni test her zaman ikisinden birine düşer.
+- İsimlendirme: `Davranis_Kosul_Beklenen`; iş kuralı testi `[Trait("BR","BR-n")]` (`docs/conventions.md`).
+- **Determinizm (backend):** saat `FakeTimeProvider` ile sabit; saat dilimi `Europe/Istanbul`;
+  kültür bilerek `tr-TR` (Türkçe I tuzağını yakalar); her integration çalıştırması Testcontainers
+  ile temiz bir PostgreSQL açar ve sonunda kapatır (Resource hygiene 5).
+- **Determinizm (önyüz):** Vitest sahte saat, `TZ=Europe/Istanbul`, `tr-TR` locale; Recharts
+  animasyonları test modunda kapalı (`isAnimationActive={false}`), reduced-motion açık; Vitest
+  `run` modunda (watch yok); API MSW ile stub'lanır.
 
 ## What must be tested
-<!-- e.g. every business rule (BR-n), every boundary/forbidden dependency; the e2e journeys and
-     budget, if the project has e2e at all (Test layers). -->
+- Her iş kuralı (BR-1…BR-17) en az bir testle, `[Trait("BR","BR-n")]` ile bağlı.
+- Her yasak bağımlılık (F-1…F-6) bir mimari testi ya da ESLint kuralıyla; her uç noktada rol politikası.
+- **Kiracı izolasyonu:** organizasyona ait her uç nokta için başka organizasyonun kaydına erişimin
+  404 döndüğünü gösteren integration testi.
+- **Para hesapları:** dağıtım şablonları, yuvarlama, kısmi tahsilat bölmesi, ay sınırı ve saat
+  dilimi kenar durumları için tablo güdümlü testler.
+- **Kritik zincir:** teklif KAZANILDI → İş → gelir planı → tahsilat → karne gerçekleşmesi,
+  gerçek PostgreSQL ile bir integration testi.
+- Ekran durumları (boş, yükleniyor, hata, GECİKTİ, rol bazlı gizleme) component testlerinde.
+- e2e: yok; bütçe 0 yolculuk.
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration

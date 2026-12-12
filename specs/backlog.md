@@ -14,3 +14,11 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: <the reviewer's action> — Deferred by: <name, or auto>, <YYYY-MM-DD>, <why>
   A decision deferred at bootstrap (its REPORT) uses Source: bootstrap <YYYY-MM-DD>.
 -->
+
+- **B-1** — Tahakkuk (hak ediş) esası parametresi; v1 yalnız nakit esası (BR-10) — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: pilot ihtiyaç gösterirse spec — Deferred by: Engin Demirog, 2026-12-12, iki hesap yolu pilotsuz maliyetli
+- **B-2** — Ay kapanışı kilidi; v1 serbest + EventLog (BR-17) — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: pilot geri bildirimiyle karar — Deferred by: Engin Demirog, 2026-12-12, brief §9
+- **B-3** — Gelir dışı hedef metrikleri (yeni iş sayısı, marj, tahsilat oranı) — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: v2 değerlendirmesi — Deferred by: Engin Demirog, 2026-12-12, v1 yalnız tahsil edilen gelir
+- **B-4** — Fiyatlama modeli (kurum başı / kullanıcı başı) ve faturalama — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: satış kararı; v1 kodunu etkilemez — Deferred by: Engin Demirog, 2026-12-12, iş kararı
+- **B-5** — KDV dahil (brüt) gösterim tercihi — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: pilot ihtiyaç gösterirse parametre — Deferred by: Engin Demirog, 2026-12-12, muhasebe sınırıyla tutarlılık
+- **B-6** — e2e testi (kritik zincir) — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: pilot sonrası ADR ile yeniden değerlendir — Deferred by: Engin Demirog, 2026-12-12, zincir integration katmanında kanıtlanıyor
+- **B-7** — KVKK: organizasyon verisinin dışa aktarımı ve silinmesi — Source: bootstrap 2026-12-12 — Severity: Medium — Recommendation: canlı müşteri verisinden önce spec — Deferred by: Engin Demirog, 2026-12-12, v1 kapsamına girer ama ilk dilim değil

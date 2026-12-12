@@ -1,39 +1,58 @@
 # Conventions
 
-> **Template — filled during bootstrap.** Only rules that are real: every rule here should be
-> either enforced by tooling (preferred) or checked in review. Aspirations don't belong here.
+> Bootstrap 2026-12-12'de görüşmeden dolduruldu. Buradaki her kural ya araçla zorlanır (tercih)
+> ya da incelemede denetlenir.
 
 ## Language
-<!-- Set at bootstrap (step 0) and mirrored in AGENTS.md. Changing it later is allowed — edit both
-     places; existing documents are not translated retroactively. -->
-- Chat language (interviews, sessions): <!-- e.g. Turkish -->
-- Document language (docs/, specs, plans, ADRs, review and verify reports): <!-- e.g. Turkish -->
+- Chat language (interviews, sessions): Türkçe (`tr`)
+- Document language (docs/, specs, plans, ADRs, review and verify reports): Türkçe (`tr`)
 - Always English (protocol, not prose): ANEW core files, template headings and field labels,
   `Status:` values (Draft / Approved / In progress / Shipped), `Approved by / on:`, `Source:`.
-- Code identifiers, branch names, commit messages: <!-- default English; decide consciously -->
+- Code identifiers, branch names, commit messages: İngilizce. Kullanıcıya görünen metin Türkçe ve
+  tek kaynakta toplanır (backend hata kodu → önyüzde Türkçe mesaj eşlemesi).
 - Agent messages (handoff summaries, refusals, `Next:` lines): chat language; command names, file
   paths and protocol fields verbatim.
 
 ## Language & framework versions
-<!-- Pin what matters. -->
+- Backend: .NET 10 (LTS), C# 14, ASP.NET Core 10, EF Core 10 + Npgsql. SDK `global.json` ile sabit.
+- Veritabanı: PostgreSQL 18 (geliştirmede Docker, testte Testcontainers).
+- Önyüz: Node 26 (LTS) + npm, React 19, TypeScript 5 (`strict`), Vite; TanStack Query, React Router, Recharts.
+- Excel okuma: ClosedXML. Test: xUnit v3, ArchUnitNET, Testcontainers.PostgreSql, Vitest, React Testing Library, MSW.
 
 ## Naming
-<!-- Files, types, tests, branches — whatever the team must keep consistent. -->
+- C#: standart .NET kuralları; kök isim alanı `CompanyScorecard.<Modül>`; async metotlar `Async` ile biter.
+- Veritabanı: snake_case adlar, modül başına şema (`pipeline.quote_revision`).
+- TypeScript: bileşen dosyaları `PascalCase.tsx`, diğerleri `kebab-case.ts`; özellik klasörleri Türkçe ASCII (`teklif-hatti`).
+- Testler: `Davranis_Kosul_Beklenen` (örn. `Allocate_FiveInstallments_RemainderOnLast`); iş kuralı
+  testi `[Trait("BR","BR-8")]` taşır; integration testleri `[Trait("Category","Integration")]`.
+- Commit scope'ları: `identity`, `customers`, `pipeline`, `jobs`, `expenses`, `targets`,
+  `scorecard`, `import`, `audit`, `digest`, `web`, `infra`, `docs` (`docs/git.md`).
 
 ## Error handling
-<!-- The one blessed pattern. What never leaks to users. -->
+- İş kuralı ihlali istisna fırlatmaz: `Result`/`Result<T>` + sabit hata kodu (`quote.lost_reason_required`).
+- API bunları RFC 9457 ProblemDetails'e çevirir (400/404/409/422) ve `code` alanını taşır.
+- Beklenmeyen hata: tek bir global handler, 500 + `traceId`; yığın izi, SQL ve iç ayrıntı kullanıcıya gitmez.
+- Başka organizasyonun kaydı 404'tür (403 değil) — varlığı sızdırılmaz.
 
 ## Data rules
-<!-- e.g. money/percentages use decimal types; timestamps are UTC; IDs are ... -->
+- **Para:** backend `decimal`, veritabanı `numeric(18,2)`; `double`/`float` yasak. API tutarı string
+  ondalık taşır (`"1100000.00"`). Önyüz para üzerinde hesap yapmaz; toplamları sunucu hesaplar.
+- **Dağıtım yuvarlaması:** N eşit taksitte kuruş farkı son taksite eklenir (BR-8 kuruşu kuruşuna tutar).
+- **Dönem:** `Period` değer tipi (`YYYY-MM`); serbest string olarak dolaşmaz.
+- **Tarih/saat:** iş tarihleri `DateOnly`; olay zamanları UTC `timestamptz`. "Bugün" organizasyonun
+  saat diliminde (varsayılan `Europe/Istanbul`) ve yalnız enjekte edilen `TimeProvider` ile;
+  `DateTime.Now`/`UtcNow` doğrudan çağrılmaz.
+- **Kimlikler:** teknik anahtar UUIDv7; görünen numaralar (`TKF-2026-041`, `İŞ-055`) organizasyon içinde tekil ayrı alanlar.
+- Yalnız eklenen varlıklar (QuoteRevision, EventLog, hedef sürümleri) için update/delete yolu yoktur.
 
 ## Known traps
-<!-- Starts empty. One line per trap of this stack that a builder can know up front:
-     "<trap> — <what to do instead> — from <spec/finding>". A line is added when triage marks a
-     finding real and the reviewer says a build-time rule would have caught it; the human
-     approves it at triage as Amendment A-n and the Developer writes it in the fix round.
-     Builders read this section before the first plan step.
-     A trap that tooling can catch moves to "Enforced by tooling" instead. -->
+- Kültüre bağlı `ToUpper`/`ToLower`/`Compare` "i"yi "İ" yapar (Türkçe I) — kod, durum ve anahtar karşılaştırmasında `Ordinal`/`InvariantCulture` — from bootstrap 2026-12-12
+- EF Core `IgnoreQueryFilters()` ve ham SQL kiracı filtresini atlar — ikisi de yasak; gerekirse ADR — from bootstrap 2026-12-12
+- Npgsql `timestamptz`'e UTC olmayan `DateTime` yazınca hata verir — zamanı her zaman UTC üret — from bootstrap 2026-12-12
+- JavaScript `number` büyük tutarlarda hassasiyet kaybeder — tutar API'de string taşınır, önyüz hesap yapmaz — from bootstrap 2026-12-12
 
 ## Enforced by tooling
-<!-- List what the compiler/linter/analyzers already enforce, so review doesn't re-litigate it.
-Wire new rules into `scripts/check` whenever possible — prose is advice, tooling is law. -->
+- C#: `<Nullable>enable</Nullable>`, `TreatWarningsAsErrors`, .NET analizörleri, `dotnet format --verify-no-changes`.
+- Mimari: F-1…F-5 ve "her uç noktada rol politikası" ArchUnitNET testleri.
+- TypeScript: `strict`, ESLint (F-6 import sınırları, `react/no-danger`), Prettier, `tsc --noEmit`.
+- (Walking skeleton bunları `scripts/check.conf`'ta etkinleştirir.)
