@@ -96,8 +96,8 @@ kimlik doğrulama, karne hesapları, herhangi bir iş verisi ekranı veya veri d
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 (onaydan sonra içerik değişmedi; yalnız Status → In progress) |
+| Fix rounds | 4 (fix-1…fix-3 review, fix-4 VERIFY) · 4 review + 2 VERIFY turu |
+| Review findings: real / noise / deferred | 7 / 4 / 5 (B-8…B-12) |
+| Regressions introduced | 0 (fix-1 L-1 eksik uygulandı, review round 2 yakaladı) |
+| Bugs escaped to production | 0 (henüz üretimde değil) |
