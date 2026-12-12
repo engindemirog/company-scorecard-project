@@ -47,6 +47,8 @@
 
 ## Known traps
 - E-posta karşılaştırması `ToUpperInvariant` ile normalize edilir; tr-TR kültüründe `ToUpper` "i"yi "İ" yapar ve aynı e-posta iki hesap açar — from spec 0002, plan R-8
+- Zamanlama eşitleyici sahte parola özeti scoped serviste örnek alanında (`Lazy`) tutulursa her istekte yeniden hesaplanır ve süre farkı e-postanın kayıtlı olduğunu ele verir — süreç başına bir kez (static) üretilir — from spec 0002, review round 1 (H-1)
+- Npgsql bağlantı dizesinde `Include Error Detail` açılmaz: benzersizlik ihlalinin ayrıntısında e-posta gibi anahtar değerler loglara düşer — from spec 0002, review round 1 (I-2)
 - Kültüre bağlı `ToUpper`/`ToLower`/`Compare` "i"yi "İ" yapar (Türkçe I) — kod, durum ve anahtar karşılaştırmasında `Ordinal`/`InvariantCulture` — from bootstrap 2026-12-12
 - EF Core `IgnoreQueryFilters()` ve ham SQL kiracı filtresini atlar — ikisi de yasak; gerekirse ADR — from bootstrap 2026-12-12
 - Npgsql `timestamptz`'e UTC olmayan `DateTime` yazınca hata verir — zamanı her zaman UTC üret — from bootstrap 2026-12-12
