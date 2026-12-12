@@ -50,6 +50,7 @@
 - EF Core `IgnoreQueryFilters()` ve ham SQL kiracı filtresini atlar — ikisi de yasak; gerekirse ADR — from bootstrap 2026-12-12
 - Npgsql `timestamptz`'e UTC olmayan `DateTime` yazınca hata verir — zamanı her zaman UTC üret — from bootstrap 2026-12-12
 - EF Core isimsiz `HasQueryFilter` aynı varlıkta ikinci çağrıda öncekini ezer — kiracı filtresi isimlidir (`TenantDbContext.TenantFilterName` = "tenant"); başka filtreler de isimli eklenir — from spec 0001, review round 1 (M-1)
+- `git commit -- <yollar>` adlandırılan yolların çalışma ağacındaki halini alır: diskte duran bir dosyanın `git rm --cached` ile hazırlanan silinmesi düşer — izlemeden çıkarmayı yol vermeden, index'ten commit'le — from spec 0001, review round 2 (L-1)
 - JavaScript `number` büyük tutarlarda hassasiyet kaybeder — tutar API'de string taşınır, önyüz hesap yapmaz — from bootstrap 2026-12-12
 
 ## Enforced by tooling
