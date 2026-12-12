@@ -1,6 +1,6 @@
 # Domain
 
-> Bootstrap 2026-12-12'de `sirket-karnesi-domain-brief.pdf` (v1.0) ve görüşmeden dolduruldu.
+> Bootstrap 2026-12-12'de `docs/brief/sirket-karnesi-domain-brief.pdf` (v1.0) ve görüşmeden dolduruldu.
 > Bu dosyada olmayan bir terim için ajan kendi anlamını uydurur — önce buraya ekleyin.
 
 **Ürün:** Şirket Karnesi — 5–100 kişilik KOBİ'ler için çok kiracılı, sektör bağımsız yönetim
