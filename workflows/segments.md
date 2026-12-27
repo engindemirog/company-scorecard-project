@@ -29,6 +29,8 @@ specific gate. In **strict**, each role runs its own segment command in its own 
    `Next: <segment> — <who runs it>`. Then **stop**. Never start the next segment.
 5. **Model and effort** follow `docs/models.md` (the human's instruction first). When an independent
    step ends and the tool reports its token count, write it at once into the spec's Scorecard, per round.
+   Every round's entry, an `ölçülmedi` one included, also names the model and effort it ran with:
+   `tur <n> <sayı> (<model>, <efor>)`; write `bilinmiyor` for one that is not known, never a guess.
 
 Handoffs travel through files and status fields (`docs/roles/README.md`): the spec's `Status`
 (`specs/TEMPLATE.md`), the plan's `Approved by / on` line (`specs/plans/TEMPLATE.md`), the diff,
