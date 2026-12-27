@@ -46,8 +46,8 @@
 ikinci işe geçilmez. Kapılar (spec, plan, triage, ship) her işte ayrı ayrı geçerlidir.
 
 - **Klasör:** birinci iş ana klasörde kalabilir; ikincisi reponun **yanında**
-  `../company-scorecard-worktrees/<short-name>` altında açılır. Repo içine worktree açılmaz: `doctor`,
-  biçim ve lint araçları iç klasörü de tarar.
+  `../company-scorecard-worktrees/<short-name>` altında açılır. Repo içine worktree açılmaz: iç
+  klasör ana klasörde izlenmeyen dosya olarak görünür, arama araçları ve `doctor` onu da tarar.
 - **Açma** (ana klasörden; branch adı yukarıdaki Branching kuralına uyar, spec numarası `./scripts/number`'dan gelir):
   ```sh
   git fetch origin
@@ -63,17 +63,22 @@ ikinci işe geçilmez. Kapılar (spec, plan, triage, ship) her işte ayrı ayrı
   - 5432, 5081 ve 5173 portları ile `dotnet user-secrets` ortaktır: uygulama aynı anda **tek** worktree'de
     çalıştırılır. Yoksa ikinci önyüz başka porta geçip öteki işin API'sine bağlanabilir; API de Development'ta
     açılırken kendi migration'larını bağlandığı veritabanına uygular.
+  - Yerel veritabanı yalnız ana klasörden `docker compose` ile açılır: başka klasörden açılırsa Compose ayrı ve
+    boş bir veritabanı kurar. Migration'lı bir iş çalıştırıldıysa şeması orada kalır; öteki işin uygulaması
+    çalıştırılmadan önce veritabanının sıfırlanıp sıfırlanmayacağı insana sorulur.
   - `./scripts/check` her worktree'de ayrı çalışır; integration testleri kendi konteynerini açar. Full check
     ve `./scripts/residue` iki işte aynı anda değil, sırayla çalıştırılır.
   - `git stash` bütün worktree'lerde ortaktır: kullanılmaz, yarım iş kendi branch'ine commit edilir.
 - **Backlog numarası (`B-<n>`)** rezerve edilmez: iki iş aynı numarayı alabilir. İkinci birleşen, `main`'i
   aldıktan sonra kendi eklediği maddeyi ve ona verilen referansları yeniden numaralar.
 - **Birleştirme sırayla:** ilk iş birleşince öteki `git fetch origin && git merge origin/main` ile güncellenir
-  (rebase yok), full check yeniden yeşil olur, sonra ship'e gider. Çakışma çözümü kod değiştirdiyse o diff
+  (rebase yok; çakışan dosyalar adıyla `git add` edilir, merge yolsuz `git commit` ile biter), full check yeniden yeşil olur, sonra ship'e gider. Çakışma çözümü kod değiştirdiyse o diff
   yeniden bağımsız incelenir.
-- **Kapatma:** PR birleşince ana klasörden `git worktree remove ../company-scorecard-worktrees/<short-name>`.
+- **Kapatma:** PR birleşince önce o klasördeki oturum, terminal ve sunucular kapatılır (Windows açık klasörü
+  sildirmez) ve git'in yok saydığı dosyalara (`.env.local`, loglar) bakılır: komut onları sormadan siler. Sonra
+  ana klasörden `git worktree remove ../company-scorecard-worktrees/<short-name>`.
   Komut commit edilmemiş iş yüzünden reddederse `--force` kullanılmaz; önce insana sorulur. Klasör elle
-  silinmez. Açık işler: `git worktree list`.
+  silinmez; yalnız git kaydı kalkmış ama klasör kalmışsa onu insan siler. Açık işler: `git worktree list`.
 
 ## Forbidden
 - Direct commits to the default branch.
