@@ -47,6 +47,8 @@ jobs:
         working-directory: extensions/vscode
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the template's AGENTS.md is read from the first commit (below)
       # a project that adopted ANEW (scripts/adopt) has no extensions/: the job passes without it
       - uses: actions/setup-node@v4
         if: hashFiles('extensions/vscode/package.json') != ''
@@ -55,6 +57,14 @@ jobs:
       - name: Install (dev dependencies only)
         if: hashFiles('extensions/vscode/package.json') != ''
         run: npm ci
+      # The tests take the repository for the unconfigured ANEW template; bootstrap configured AGENTS.md.
+      # Put the template's version back, in this job's checkout only, so every test runs as written.
+      - name: Restore the template's AGENTS.md
+        if: hashFiles('extensions/vscode/package.json') != ''
+        working-directory: .
+        run: |
+          git show c6c758dd170ee9304657120531d79cb3bf57cdb4:AGENTS.md > AGENTS.md
+          grep -q 'STATUS: NOT CONFIGURED' AGENTS.md
       - name: Typecheck and tests (the integration tests run the real scripts/status and scripts/gate)
         if: hashFiles('extensions/vscode/package.json') != ''
         run: npm test
