@@ -50,8 +50,10 @@ rounds; you decide the scope, never the builder.
     way, for every criterion they can reach; a setting for the local run only affects the criteria
     whose evidence is a local run.
   Cite only when you read the change and can name why it cannot reach the criterion; else affected.
-- Proven again includes the break. A criterion with several proofs may be split: only the affected
-  part is proven again, each part with its own commit in the row.
+- Proven again includes the break of the part proven again; a browser measurement or another
+  observation nothing can break says so in the row. A criterion with several proofs may be split:
+  only the affected part is proven again, each part with its own commit in the row. A changed map
+  row re-opens the proofs it changed; a changed criterion text re-opens the whole criterion.
 - A round in which every criterion is cited is valid; cited UI criteria keep their screenshots.
 - Diff from the commit where the criterion was actually proven; citing it never renews that commit.
 - A narrowed round lowers no bar: a full green for the commit at hand is still required, and in a
