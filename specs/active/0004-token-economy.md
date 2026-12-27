@@ -1,9 +1,9 @@
 # Spec 0004 — Token tasarrufu (kaliteyi koruyarak)
 
-- Status: Draft
+- Status: Approved
 - Mode: lite
 - Plan: `specs/plans/0004-plan.md`
-- Self-critique: pending (boşluklar spec onayıyla kabul edilir)
+- Self-critique: done
 
 ## Intent
 Proje sahibi, ajanla geliştirmenin token maliyetini düşürmek istiyor; kalite kapılarından hiçbiri
