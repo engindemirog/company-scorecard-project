@@ -1,6 +1,6 @@
 # Spec 0002 — Kayıt ve giriş
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0002-plan.md`
 - Self-critique: done
@@ -101,35 +101,35 @@ e-posta doğrulama, parola sıfırlama, kurum ayarlarının değiştirilmesi, bi
   - KVKK aydınlatma metni ve kayıt formundaki bağlantısı (B-14, pilottan önce zorunlu).
 
 ## Acceptance criteria
-- [ ] AC-1 — Geçerli bilgilerle kayıt: kurum ve Sahip rolündeki kullanıcı oluşur, kullanıcı oturum açık olarak karneye gelir; üst çubukta "Ad Soyad (Sahip)" görünür.
-- [ ] AC-2 — Yeni kurumun ayarları Türk lirası, Ocak, Europe/Istanbul'dur; karne başlığındaki çeyrek bu saat dilimine göre hesaplanır.
-- [ ] AC-3 — Kayıt doğrulama sınırları: boş ya da yalnız boşluk alan, 101 karakterlik kurum adı/ad soyad, 255 karakterlik ya da biçimsiz e-posta, 11 ve 129 karakterlik parola reddedilir ve alanın altında mesaj gösterilir; 100/254/12/128 karakter sınırları kabul edilir; reddedilen kayıtta veri oluşmaz (S-2).
-- [ ] AC-4 — Sızdırılmış parola listesinde geçen bir parola, uzunluğu geçerli olsa da kayıtta reddedilir.
-- [ ] AC-5 — Kayıtlı bir e-postayla (farklı harf büyüklüğüyle de) yeniden kayıt yeni kurum açmaz; S-3 mesajı gösterilir ve yanıt, e-postanın kayıtlı olduğunu ayırt ettirmez; aynı e-postayla eş zamanlı iki kayıttan yalnız biri başarılı olur, diğeri S-3'ü görür.
-- [ ] AC-6 — Doğru e-posta ve parolayla giriş yapılır, kullanıcı karneye gelir; oturum çerezi HttpOnly, Secure ve SameSite=Lax'tır; oturumu açık kullanıcı giriş ya da kayıt sayfasını açınca karneye yönlenir.
-- [ ] AC-7 — Hatalı parola ile kayıtlı olmayan e-posta aynı mesajı (S-6) ve aynı HTTP yanıtını alır; parola alanı boşaltılır.
-- [ ] AC-8 — Aynı e-postayla 5. başarısız denemeden sonra giriş 15 dakika kapanır (S-7): bu sürede doğru parola da reddedilir, 15 dakika sonra kabul edilir; 4 başarısız denemeden sonra başarılı giriş sayacı sıfırlar; kayıtlı olmayan e-posta aynı kapanmayı ve mesajı görür; aynı istemci adresinden dakikada 21. giriş ya da kayıt isteği reddedilir ve "Çok fazla istek. Biraz sonra tekrar deneyin." gösterilir.
-- [ ] AC-9 — 8 saat hareketsiz kalan oturumla yapılan istek oturum dışı sayılır; arada kullanılan oturum sürer, ancak en fazla 7 gün. Süresi dolmuş oturumla açılan sayfa giriş sayfasına S-8 mesajıyla yönlenir ve girişten sonra o sayfaya döner; uygulama dışı bir dönüş adresi yok sayılıp karneye gidilir.
-- [ ] AC-10 — Çıkıştan sonra eski oturum çereziyle yapılan istek 401 alır; kabuk giriş sayfasına döner.
-- [ ] AC-11 — İki ayrı kurumun kullanıcıları yalnız kendi kurumlarının verisini görür; istek gövdesinde ya da adreste başka bir kurumun kimliğini göndermek sonucu değiştirmez; oturumsuz istek 401 alır.
-- [ ] AC-12 — Kayıt, giriş ve çıkış istekleri geçerli CSRF belirteci olmadan 4xx ile reddedilir ve hiçbir durum değişmez.
-- [ ] AC-13 — Gönderim sürerken düğme pasiftir ve ikinci gönderim yapılmaz (S-4); istek ağ hatası, 5 sn zaman aşımı ya da beklenmeyen yanıtla biterse S-9 gösterilir ve parola dışındaki alanlar korunur.
-- [ ] AC-14 — Kullanıcı menüsü kurum adını, e-postayı ve "Çıkış yap"ı gösterir (S-10).
-- [ ] AC-15 — Erişilebilirlik: alanlar etiketli, hatalar alana bağlı ve ilk hatalı alana odaklanılır; formlar yalnız klavyeyle tamamlanır; hata kutuları `alert`, bilgi kutusu `status` rolündedir; otomatik a11y denetiminde (kontrast dahil) ihlal yoktur; sayfalar 375 px'te yatay kaydırmasızdır.
-- [ ] AC-16 — Loglarda parola hiç geçmez, e-posta yalnız `a***@alanadi.com` biçiminde maskeli geçer; başarısız giriş ve kapanma olayları kişisel veri olmadan loglanır.
+- [x] AC-1 — Geçerli bilgilerle kayıt: kurum ve Sahip rolündeki kullanıcı oluşur, kullanıcı oturum açık olarak karneye gelir; üst çubukta "Ad Soyad (Sahip)" görünür.
+- [x] AC-2 — Yeni kurumun ayarları Türk lirası, Ocak, Europe/Istanbul'dur; karne başlığındaki çeyrek bu saat dilimine göre hesaplanır.
+- [x] AC-3 — Kayıt doğrulama sınırları: boş ya da yalnız boşluk alan, 101 karakterlik kurum adı/ad soyad, 255 karakterlik ya da biçimsiz e-posta, 11 ve 129 karakterlik parola reddedilir ve alanın altında mesaj gösterilir; 100/254/12/128 karakter sınırları kabul edilir; reddedilen kayıtta veri oluşmaz (S-2).
+- [x] AC-4 — Sızdırılmış parola listesinde geçen bir parola, uzunluğu geçerli olsa da kayıtta reddedilir.
+- [x] AC-5 — Kayıtlı bir e-postayla (farklı harf büyüklüğüyle de) yeniden kayıt yeni kurum açmaz; S-3 mesajı gösterilir ve yanıt, e-postanın kayıtlı olduğunu ayırt ettirmez; aynı e-postayla eş zamanlı iki kayıttan yalnız biri başarılı olur, diğeri S-3'ü görür.
+- [x] AC-6 — Doğru e-posta ve parolayla giriş yapılır, kullanıcı karneye gelir; oturum çerezi HttpOnly, Secure ve SameSite=Lax'tır; oturumu açık kullanıcı giriş ya da kayıt sayfasını açınca karneye yönlenir.
+- [x] AC-7 — Hatalı parola ile kayıtlı olmayan e-posta aynı mesajı (S-6) ve aynı HTTP yanıtını alır; parola alanı boşaltılır.
+- [x] AC-8 — Aynı e-postayla 5. başarısız denemeden sonra giriş 15 dakika kapanır (S-7): bu sürede doğru parola da reddedilir, 15 dakika sonra kabul edilir; 4 başarısız denemeden sonra başarılı giriş sayacı sıfırlar; kayıtlı olmayan e-posta aynı kapanmayı ve mesajı görür; aynı istemci adresinden dakikada 21. giriş ya da kayıt isteği reddedilir ve "Çok fazla istek. Biraz sonra tekrar deneyin." gösterilir.
+- [x] AC-9 — 8 saat hareketsiz kalan oturumla yapılan istek oturum dışı sayılır; arada kullanılan oturum sürer, ancak en fazla 7 gün. Süresi dolmuş oturumla açılan sayfa giriş sayfasına S-8 mesajıyla yönlenir ve girişten sonra o sayfaya döner; uygulama dışı bir dönüş adresi yok sayılıp karneye gidilir.
+- [x] AC-10 — Çıkıştan sonra eski oturum çereziyle yapılan istek 401 alır; kabuk giriş sayfasına döner.
+- [x] AC-11 — İki ayrı kurumun kullanıcıları yalnız kendi kurumlarının verisini görür; istek gövdesinde ya da adreste başka bir kurumun kimliğini göndermek sonucu değiştirmez; oturumsuz istek 401 alır.
+- [x] AC-12 — Kayıt, giriş ve çıkış istekleri geçerli CSRF belirteci olmadan 4xx ile reddedilir ve hiçbir durum değişmez.
+- [x] AC-13 — Gönderim sürerken düğme pasiftir ve ikinci gönderim yapılmaz (S-4); istek ağ hatası, 5 sn zaman aşımı ya da beklenmeyen yanıtla biterse S-9 gösterilir ve parola dışındaki alanlar korunur.
+- [x] AC-14 — Kullanıcı menüsü kurum adını, e-postayı ve "Çıkış yap"ı gösterir (S-10).
+- [x] AC-15 — Erişilebilirlik: alanlar etiketli, hatalar alana bağlı ve ilk hatalı alana odaklanılır; formlar yalnız klavyeyle tamamlanır; hata kutuları `alert`, bilgi kutusu `status` rolündedir; otomatik a11y denetiminde (kontrast dahil) ihlal yoktur; sayfalar 375 px'te yatay kaydırmasızdır.
+- [x] AC-16 — Loglarda parola hiç geçmez, e-posta yalnız `a***@alanadi.com` biçiminde maskeli geçer; başarısız giriş ve kapanma olayları kişisel veri olmadan loglanır.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 (onaydan sonra içerik değişmedi; yalnız Status → In progress) |
+| Fix rounds | 3 (fix-1 review, fix-2 VERIFY, fix-3 review — yalnız doküman) · 3 review + 2 VERIFY turu |
+| Review findings: real / noise / deferred | 11 / 4 / 8 (B-15…B-19, B-13 ve B-19 ekleri; VERIFY bulguları dahil) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 (henüz üretimde değil) |
