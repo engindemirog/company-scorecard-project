@@ -72,4 +72,4 @@ none — no user interface (ADR-0001 mockup'ı yalnız arayüzlü spec'ler için
 | Review findings: real / noise / deferred | |
 | Regressions introduced | |
 | Bugs escaped to production | |
-| Independent-step tokens (plan check / review / VERIFY, per round; "ölçülmedi" when the tool gives no number, never an estimate) | plan check: tur 1 68.611 · tur 2 73.697 (aynı oturum sürdürüldü, aracın bildirdiği sayı) · AC-3 denemesi: tur 1 68.770 · tur 2 72.462 (aynı oturum sürdürüldü) · review: tur 1 79.707 |
+| Independent-step tokens (plan check / review / VERIFY, per round; "ölçülmedi" when the tool gives no number, never an estimate) | plan check: tur 1 68.611 · tur 2 73.697 (aynı oturum sürdürüldü, aracın bildirdiği sayı) · AC-3 denemesi: tur 1 68.770 · tur 2 72.462 (aynı oturum sürdürüldü) · review: tur 1 79.707 · VERIFY: tur 1 84.599 |
