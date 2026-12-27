@@ -34,6 +34,27 @@ criterion in a sensitive area (docs/domain.md) — one break per criterion prove
 only where a criterion holds several risky behaviors, each named. Name in the table which ones
 you broke.
 
+SCOPE — which criteria this round proves again. The plan's ## Verify record holds the earlier
+rounds; you decide the scope, never the builder.
+- No record (the first round, or a spec without one): every criterion.
+- Otherwise a criterion is proven again when any of these holds; the rest cite the record:
+  - it was not PASS, or its row is incomplete;
+  - the commit it was actually proven at does not exist or is not an ancestor of HEAD (squash);
+  - its record row changed after the commit that added it (git log -p on the plan), or the test it
+    cites is gone;
+  - its text in the spec or its row in the map changed since that commit;
+  - it is affected: `git diff --name-only <proven-at>..HEAD` holds a file on the criterion's
+    behavior path, or in its test, observation or break. Shared code, configuration, dependencies
+    and build/CI settings affect every criterion whose shipped behavior or recorded evidence they
+    can change; a setting for the local run only affects the criteria whose evidence is a local run.
+  Not sure → affected.
+- Diff from the commit where the criterion was actually proven; citing it never renews that commit.
+- A narrowed round lowers no bar: a full green for the commit at hand is still required, and in a
+  sensitive area every criterion has a break in the record (one without it is proven again).
+RECORD — end the report with a block ready to paste into ## Verify record (format:
+specs/plans/TEMPLATE.md). It lists EVERY criterion in every round: a proven one with this commit, a
+cited one with the commit it was proven at and why it is not affected.
+
 A fix round that skipped re-review (Low/Info only outside a sensitive area, or documents only):
 read its diff — anything beyond the finding is a finding. Each deferred finding has its entry
 in specs/backlog.md; the triage record is the plan's ## Triage section.

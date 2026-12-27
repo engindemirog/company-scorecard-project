@@ -42,6 +42,16 @@
      RESIDUE CLEAN (full, 2 runs) @<sha> · RESIDUE CLEAN (fast, 2 runs) @<sha>
        — only when scripts/check.conf changed in this work; RESIDUE FOUND goes to the human. -->
 
+## Verify record
+<!-- QA's record of each VERIFY round (prompts/verify.md, SCOPE and RECORD): the next round proves
+     again only what changed. QA writes the block, the session that asked for it pastes it unchanged
+     in a commit of its own; never edited afterwards. Pointers only — no output, no screenshots.
+     Every criterion, every round:
+     ### VERIFY round <n> — @<sha judged>
+     | Criterion | Evidence (test or observation) | Break | Red result | Proven at | Status |
+     | AC-1 | `Test_Name` | <what was broken, or — with why none is needed> | <the failing assert> | @<sha> | PASS |
+     | AC-2 | cited | cited | cited | @<earlier sha>: <why not affected> | PASS | -->
+
 ## Amendments
 <!-- Approved changes after the plan gate (review triage, R-07), never silent. One line each:
      A-1 — <what changes: files, steps> — <why; source: review round n / R-07> — <name>, <YYYY-MM-DD>
