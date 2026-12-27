@@ -49,8 +49,9 @@
      Every criterion, every round:
      ### VERIFY round <n> — @<sha judged>
      | Criterion | Evidence (test or observation) | Break | Red result | Proven at | Status |
-     | AC-1 | `Test_Name` | <what was broken, or — with why none is needed> | <the failing assert> | @<sha> | PASS |
-     | AC-2 | cited | cited | cited | @<earlier sha>: <why not affected> | PASS | -->
+     | AC-1 | `Test_Name` | <what was broken, or — with why none is needed; never — for a whole criterion in a sensitive area> | <the failing assert> | @<sha> | PASS |
+     | AC-2 | cited | cited | cited | @<earlier sha>: <why not affected> | PASS |
+     | AC-3 | `Test_A` (proven) · `Test_B` (cited) | <break of Test_A> · cited | <its red result> · cited | @<sha> · @<earlier sha>: <why not affected> | PASS | -->
 
 ## Amendments
 <!-- Approved changes after the plan gate (review triage, R-07), never silent. One line each:

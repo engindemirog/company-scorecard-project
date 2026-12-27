@@ -42,7 +42,8 @@ rounds; you decide the scope, never the builder.
   - the commit it was actually proven at does not exist or is not an ancestor of HEAD (squash);
   - its record row changed after the commit that added it (git log -p on the plan), or the test it
     cites is gone;
-  - its text in the spec or its row in the map changed since that commit;
+  - its text in the spec or its row in the map changed since that commit (a changed map row: only the
+    proofs it changed);
   - it is affected: a change in `git diff <proven-at>..HEAD` can alter what the criterion promises,
     or what its test, observation or break shows. The file list says where to look, the changed
     lines decide: sharing a file with a change is not enough, and a changed test helper counts as
@@ -50,8 +51,9 @@ rounds; you decide the scope, never the builder.
     way, for every criterion they can reach; a setting for the local run only affects the criteria
     whose evidence is a local run.
   Cite only when you read the change and can name why it cannot reach the criterion; else affected.
-- Proven again includes the break of the part proven again; a browser measurement or another
-  observation nothing can break says so in the row. A criterion with several proofs may be split:
+- Proven again includes the break of the part proven again. A row may say why it has no break only
+  outside a sensitive area, or for one part of a criterion whose other part has a recorded break.
+  In a sensitive area a criterion with no break at all is never PASS: it is a finding. A criterion with several proofs may be split:
   only the affected part is proven again, each part with its own commit in the row. A changed map
   row re-opens the proofs it changed; a changed criterion text re-opens the whole criterion.
 - A round in which every criterion is cited is valid; cited UI criteria keep their screenshots.
