@@ -40,6 +40,41 @@
   the target is `origin/$GITHUB_BASE_REF`; on another host set `ANEW_TARGET_REF` to the target
   branch's tip (e.g. `origin/main`) for `./scripts/doctor --strict`.
 
+## Paralel çalışma (git worktree)
+İnsan başka türlü istemedikçe aynı anda **en çok iki iş** yürür. Her işin kendi branch'i, kendi klasörü
+(worktree) ve kendi ajan oturumu vardır; iki iş aynı klasörü paylaşmaz, bir klasörde branch değiştirilerek
+ikinci işe geçilmez. Kapılar (spec, plan, triage, ship) her işte ayrı ayrı geçerlidir.
+
+- **Klasör:** birinci iş ana klasörde kalabilir; ikincisi reponun **yanında**
+  `../company-scorecard-worktrees/<short-name>` altında açılır. Repo içine worktree açılmaz: `doctor`,
+  biçim ve lint araçları iç klasörü de tarar.
+- **Açma** (ana klasörden; branch adı yukarıdaki Branching kuralına uyar, spec numarası `./scripts/number`'dan gelir):
+  ```sh
+  git fetch origin
+  git worktree add --no-track -b <branch> ../company-scorecard-worktrees/<short-name> origin/main
+  ```
+  Ajan oturumu yeni klasörde başlatılır. Orada yalnız git'teki dosyalar vardır: `npm ci --prefix web`
+  yeniden çalışır; `.env.local` gerekiyorsa insan oluşturur.
+- **Birlikte yürüyebilir mi?** İkinci işe başlamadan önce ve planı yazılınca iki planın "Files to change or
+  add" listeleri karşılaştırılır. Aynı DbContext'e migration ekleyen, aynı hassas alanın kodunu değiştiren ya
+  da biri ötekinin sonucuna dayanan işler sıraya konur. Küçük ortak dosyalar (`Program.cs`, `texts.ts`)
+  engel değildir; planın Risks bölümüne yazılır.
+- **Ortak kalanlar:** worktree klasörü ayırır, makineyi ayırmaz.
+  - 5432, 5081 ve 5173 portları ile `dotnet user-secrets` ortaktır: uygulama aynı anda **tek** worktree'de
+    çalıştırılır. Yoksa ikinci önyüz başka porta geçip öteki işin API'sine bağlanabilir; API de Development'ta
+    açılırken kendi migration'larını bağlandığı veritabanına uygular.
+  - `./scripts/check` her worktree'de ayrı çalışır; integration testleri kendi konteynerini açar. Full check
+    ve `./scripts/residue` iki işte aynı anda değil, sırayla çalıştırılır.
+  - `git stash` bütün worktree'lerde ortaktır: kullanılmaz, yarım iş kendi branch'ine commit edilir.
+- **Backlog numarası (`B-<n>`)** rezerve edilmez: iki iş aynı numarayı alabilir. İkinci birleşen, `main`'i
+  aldıktan sonra kendi eklediği maddeyi ve ona verilen referansları yeniden numaralar.
+- **Birleştirme sırayla:** ilk iş birleşince öteki `git fetch origin && git merge origin/main` ile güncellenir
+  (rebase yok), full check yeniden yeşil olur, sonra ship'e gider. Çakışma çözümü kod değiştirdiyse o diff
+  yeniden bağımsız incelenir.
+- **Kapatma:** PR birleşince ana klasörden `git worktree remove ../company-scorecard-worktrees/<short-name>`.
+  Komut commit edilmemiş iş yüzünden reddederse `--force` kullanılmaz; önce insana sorulur. Klasör elle
+  silinmez. Açık işler: `git worktree list`.
+
 ## Forbidden
 - Direct commits to the default branch.
 - Force push, history rewriting on shared branches. Undo = `git revert` (see recovery R-11).
