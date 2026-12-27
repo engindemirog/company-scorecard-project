@@ -43,7 +43,7 @@ Backend kuralları ArchUnitNET testleri, önyüz kuralı ESLint import kurallar�
 - **F-1:** Bir modül başka bir modüle yalnız `<Modül>.Contracts` üzerinden referans verir; `.Contracts` hiçbir uygulama projesine referans vermez.
 - **F-2:** Domain katmanı EF Core'a ve ASP.NET Core'a referans vermez.
 - **F-3:** Scorecard modülünde yazma komutu ve `SaveChanges` çağrısı yoktur.
-- **F-4:** Organizasyona ait her varlık `ITenantOwned` uygular; kiracı filtresi olmayan DbContext testte kırmızıdır.
+- **F-4:** Organizasyona ait her varlık `ITenantOwned` uygular; kiracı filtresi olmayan DbContext testte kırmızıdır. Tek istisna kiracı-üstü kimlik deposudur: `CompanyScorecard.Identity.Credentials` (ADR-0002).
 - **F-5:** Kimlik bilgisi (parola, harici giriş) tablolarına yalnız Identity erişir.
 - **F-6:** Önyüzde bir özellik klasörü başka bir özellik klasörünü import etmez; API'ye yalnız `web/src/shared/api` ile erişilir.
 

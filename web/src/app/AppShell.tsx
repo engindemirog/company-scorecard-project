@@ -3,16 +3,20 @@ import { texts } from "../shared/ui/texts";
 import { NARROW_QUERY, useMediaQuery } from "./use-media-query";
 import type { SystemStatus } from "./use-system-status";
 import { SystemAlert, SystemStatusIndicator } from "./SystemStatus";
+import type { CurrentUser } from "../shared/api/client";
+import { UserMenu } from "./UserMenu";
 
 interface AppShellProps {
   quarter: string;
   status: SystemStatus;
   onRetry: () => void;
+  user?: CurrentUser;
+  onLogout?: () => Promise<void>;
   children: ReactNode;
 }
 
-/** Karne kabuğu — mockup sürümü 1797065141-b212, S-1…S-5 (spec 0001). */
-export function AppShell({ quarter, status, onRetry, children }: AppShellProps) {
+/** Karne kabuğu — mockup sürümü 1797065141-b212, S-1…S-5 (spec 0001); kullanıcı menüsü spec 0002, S-10. */
+export function AppShell({ quarter, status, onRetry, user, onLogout, children }: AppShellProps) {
   const narrow = useMediaQuery(NARROW_QUERY);
   const [menuOpen, setMenuOpen] = useState(false);
   const navId = useId();
@@ -69,7 +73,10 @@ export function AppShell({ quarter, status, onRetry, children }: AppShellProps) 
             )}
             <span>{texts.header.title(quarter)}</span>
           </div>
-          <SystemStatusIndicator status={status} />
+          <div className="topbar-end">
+            <SystemStatusIndicator status={status} />
+            {user && onLogout && <UserMenu user={user} onLogout={onLogout} />}
+          </div>
         </header>
         <main className="page">
           <SystemAlert status={status} onRetry={onRetry} />

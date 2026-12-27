@@ -1,5 +1,5 @@
 using CompanyScorecard.Customers.Infrastructure;
-using CompanyScorecard.Identity.Infrastructure;
+using CompanyScorecard.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace CompanyScorecard.Api;
@@ -19,7 +19,7 @@ public static class PersistenceExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
         await using var scope = app.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Database.MigrateAsync();
+        await IdentityModule.MigrateAsync(scope.ServiceProvider);
         await scope.ServiceProvider.GetRequiredService<CustomersDbContext>().Database.MigrateAsync();
     }
 }

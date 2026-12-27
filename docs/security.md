@@ -22,7 +22,7 @@
 - Loglar yapılandırılmıştır; e-posta maskelenir, müşteri iletişim bilgisi ve tutar loglanmaz.
 
 ## AuthN / AuthZ
-- **Kimlik doğrulama:** ASP.NET Core Identity — e-posta + parola (en az 12 karakter, sızmış parola
+- **Kimlik doğrulama:** ASP.NET Core Identity parola özetleyicisi (ADR-0002) — e-posta + parola (en az 12 karakter, sızmış parola
   kontrolü) ve Google/Microsoft OpenID Connect. Oturum cookie ile: `HttpOnly`, `Secure`,
   `SameSite=Lax` + CSRF koruması (önyüz ve API aynı alan adında; JWT yok). Başarısız girişlerde
   hız sınırı ve geçici hesap kilidi.
