@@ -444,7 +444,7 @@ gate, handoff ending in `Next: <segment> — <who runs it>`, stop.
   Evidence policy).
 - **When to use it:** after triage is complete. Not needed after a clean one-pass review, whose
   report already holds the table (lite, `workflows/segments.md`).
-- **Reads / writes:** reads the spec, the plan (criterion ↔ test map, `## Triage`), `prompts/verify.md`, test output; writes no production code.
+- **Reads / writes:** reads the spec, the plan (criterion ↔ test map, `## Triage`), `prompts/verify.md`, test output; writes no production code. The report's record block goes into the plan's `## Verify record`; a later round proves again only the criteria affected since (`prompts/verify.md`, SCOPE).
 - **Stops at:** the criterion ↔ evidence table · `Next: SHIP — human (DoD, tick the proven criteria, move spec to specs/done/ with Status: Shipped in the PR, merge)`.
 - **Lite / Strict:** no difference; in strict, QA in a fresh session.
 - **Refusal:** none — a soft check: with no triage record in the plan's `## Triage`, it says so and asks.

@@ -63,3 +63,4 @@ what is deliberately NOT being done. Decisions from clarifying questions are fol
 | Review findings: real / noise / deferred | |
 | Regressions introduced | |
 | Bugs escaped to production | |
+| Independent-step tokens (plan check / review / VERIFY, per round; "ölçülmedi" when the tool gives no number, never an estimate) | |

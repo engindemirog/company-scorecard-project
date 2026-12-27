@@ -15,7 +15,9 @@ test output. Not the builder's chat.
 
 **Output format:** a criterion ↔ evidence table — every acceptance criterion mapped to a passing
 test or a reproducible observation (for UI: a screenshot you capture outside the repo is
-evidence the human judges at SHIP — docs/testing.md). Gaps listed explicitly.
+evidence the human judges at SHIP — docs/testing.md). Gaps listed explicitly. The report ends with the
+record block for the plan's `## Verify record`; in a later round you decide which criteria are proven
+again and give a reason for each one you cite (`prompts/verify.md`, SCOPE).
 
 **One-pass review (lite):** after a clean review, the Reviewer's session may take this role and
 add the table to its report (`workflows/segments.md`, "The chainer"); this card applies unchanged.

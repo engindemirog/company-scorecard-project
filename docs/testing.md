@@ -115,6 +115,9 @@ A screenshot proves a criterion only against the spec's "User experience": every
    is recorded in the evidence table. The clone is always deleted, never kept.
 5. **There is no `evidence/` (or `.evidence/`) directory in this workspace.** An agent that feels
    the need to create one is about to violate rule 1. `scripts/doctor` warns on both violations.
+6. **Read long output result first.** Read the result and the error lines before the rest; when the
+   decision depends on the detail, read that detail in full. A filter never turns red into green: the
+   command's own exit code decides. A filter that prints nothing is not evidence.
 
 ## Resource hygiene
 1. **A check run leaves nothing running.** No survivors of any kind: build/compile daemons,

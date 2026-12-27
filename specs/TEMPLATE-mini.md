@@ -39,3 +39,8 @@ from observation (run it, screenshot it), not from assumption. -->
 - [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
 - [ ] Criterion ↔ evidence table complete for CB-* **and** PB-* (UI: before/after screenshots, agent-captured, judged at SHIP)
 - [ ] Spec moved to `specs/done/` (immutable there)
+
+## Scorecard (fill at ship)
+| Metric | Value |
+|---|---|
+| Independent-step tokens (plan check / review / VERIFY, per round; "ölçülmedi" when the tool gives no number, never an estimate) | |
