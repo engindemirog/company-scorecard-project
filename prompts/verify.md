@@ -43,11 +43,16 @@ rounds; you decide the scope, never the builder.
   - its record row changed after the commit that added it (git log -p on the plan), or the test it
     cites is gone;
   - its text in the spec or its row in the map changed since that commit;
-  - it is affected: `git diff --name-only <proven-at>..HEAD` holds a file on the criterion's
-    behavior path, or in its test, observation or break. Shared code, configuration, dependencies
-    and build/CI settings affect every criterion whose shipped behavior or recorded evidence they
-    can change; a setting for the local run only affects the criteria whose evidence is a local run.
-  Not sure → affected.
+  - it is affected: a change in `git diff <proven-at>..HEAD` can alter what the criterion promises,
+    or what its test, observation or break shows. The file list says where to look, the changed
+    lines decide: sharing a file with a change is not enough, and a changed test helper counts as
+    the test. Shared code, configuration, dependencies and build/CI settings are judged the same
+    way, for every criterion they can reach; a setting for the local run only affects the criteria
+    whose evidence is a local run.
+  Cite only when you read the change and can name why it cannot reach the criterion; else affected.
+- Proven again includes the break. A criterion with several proofs may be split: only the affected
+  part is proven again, each part with its own commit in the row.
+- A round in which every criterion is cited is valid; cited UI criteria keep their screenshots.
 - Diff from the commit where the criterion was actually proven; citing it never renews that commit.
 - A narrowed round lowers no bar: a full green for the commit at hand is still required, and in a
   sensitive area every criterion has a break in the record (one without it is proven again).
